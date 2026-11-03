@@ -172,6 +172,11 @@ tasks:
 
   generate:dotdesktop:
     summary: Generates a `.desktop` file
+    # Reached twice at once when packaging (directly and through build). Two
+    # runs raced: one regenerated the file while the other appended
+    # StartupWMClass, which could then land before [Desktop Entry] and make
+    # appimagetool reject it.
+    run: once
     dir: build
     cmds:
       - mkdir -p {{.ROOT_DIR}}/build/linux/appimage
