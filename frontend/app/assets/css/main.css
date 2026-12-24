@@ -7,6 +7,7 @@
 @import "./_tokens.css";
 @import "./_panel.css";
 @import "./_grid.css";
+@import "./_window.css";
 
 /* Layout presets — selected via `data-layout` on the .adex-app root.
  * Default ships matching the original eDEX-UI default layout; the others

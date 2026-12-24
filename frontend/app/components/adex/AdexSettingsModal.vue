@@ -859,6 +859,50 @@
               </p>
 
               <div class="settings-field settings-field-toggle">
+                <label class="settings-label">{{ t('settings.advanced.translucent') }}</label>
+                <USwitch
+                  v-model="localSettings.advanced.translucent"
+                  size="md"
+                  color="primary"
+                  :aria-label="t('settings.advanced.translucent')"
+                  @update:model-value="persistCurrentSettings"
+                />
+              </div>
+              <p class="settings-hint">
+                {{ t('settings.advanced.translucentHint') }}
+              </p>
+
+              <template v-if="localSettings.advanced.translucent">
+                <div class="settings-field">
+                  <label class="settings-label" for="window-opacity">{{ t('settings.advanced.windowOpacity', { percent: localSettings.advanced.windowOpacity }) }}</label>
+                  <input
+                    id="window-opacity"
+                    v-model.number="localSettings.advanced.windowOpacity"
+                    type="range"
+                    class="settings-slider"
+                    :min="MIN_WINDOW_OPACITY"
+                    :max="MAX_WINDOW_OPACITY"
+                    step="1"
+                    @input="onWindowOpacityInput"
+                  />
+                </div>
+
+                <div class="settings-field settings-field-toggle">
+                  <label class="settings-label">{{ t('settings.advanced.windowBlur') }}</label>
+                  <USwitch
+                    v-model="localSettings.advanced.windowBlur"
+                    size="md"
+                    color="primary"
+                    :aria-label="t('settings.advanced.windowBlur')"
+                    @update:model-value="onWindowBlurApply"
+                  />
+                </div>
+                <p class="settings-hint">
+                  {{ blurIsLive ? t('settings.advanced.windowBlurLiveHint') : t('settings.advanced.windowBlurHint') }}
+                </p>
+              </template>
+
+              <div class="settings-field settings-field-toggle">
                 <label class="settings-label">{{ t('settings.advanced.hideDotfiles') }}</label>
                 <USwitch
                   v-model="localSettings.advanced.hideDotfiles"
@@ -1096,6 +1140,13 @@ import { useAdexTheme } from '~/composables/useAdexTheme'
 import { useCustomLayouts } from '~/composables/useCustomLayouts'
 import { useModules } from '~/composables/useModules'
 import { WindowRuntime } from '~/lib/wailsjs/runtime'
+import * as WindowStyle from '../../../bindings/aDex/internal/services/windowstyle/service.js'
+import {
+  applyWindowOpacity,
+  DEFAULT_WINDOW_OPACITY,
+  MAX_WINDOW_OPACITY,
+  MIN_WINDOW_OPACITY,
+} from '~/composables/useWindowStyle'
 import { useAdexKeyboard } from '~/composables/useAdexKeyboard'
 import { useAdexAudio } from '~/composables/useAdexAudio'
 import { useUpdateChecker } from '~/composables/useUpdateChecker'
@@ -1198,6 +1249,12 @@ interface SettingsData {
     notifications: boolean
     /** Remove the OS titlebar/border. Applied live via the runtime. */
     frameless: boolean
+    /** See-through window. Fixed at creation, so applies at the next start. */
+    translucent: boolean
+    /** Background opacity in percent, for a translucent window. */
+    windowOpacity: number
+    /** Ask the desktop to blur what shows through. */
+    windowBlur: boolean
     /** Hide dotfiles (.git, .config, etc.) in the file manager. */
     hideDotfiles: boolean
     /** Render the file manager as a list instead of the grid. */
@@ -1460,6 +1517,33 @@ function onFramelessApply(value: unknown) {
     WindowRuntime.SetFrameless(value === true)
   } catch (err) {
     console.error('[Settings] failed to apply frameless:', err)
+  }
+}
+
+/** Preview at once; the save is debounced. */
+function onWindowOpacityInput() {
+  applyWindowOpacity(localSettings.advanced.windowOpacity)
+  persistCurrentSettings()
+}
+
+/** Whether blur can change on this running window. If not, the saved choice
+ *  applies at the next start, or the desktop decides. */
+const blurIsLive = ref(false)
+
+async function refreshBlurSupport() {
+  try {
+    blurIsLive.value = await WindowStyle.BlurIsLive()
+  } catch {
+    blurIsLive.value = false
+  }
+}
+
+async function onWindowBlurApply(value: unknown) {
+  persistCurrentSettings()
+  try {
+    await WindowStyle.SetBlur(value === true)
+  } catch (err) {
+    console.error('[Settings] failed to apply window blur:', err)
   }
 }
 
@@ -1958,6 +2042,9 @@ function getDefaultSettings(): SettingsData {
       disableGpu: false,
       notifications: true,
       frameless: false,
+      translucent: false,
+      windowOpacity: DEFAULT_WINDOW_OPACITY,
+      windowBlur: true,
       hideDotfiles: true,
       fsListView: false,
       experimentalGlobeFeatures: false,
@@ -2079,6 +2166,7 @@ onMounted(async () => {
   await Promise.allSettled([
     customLayoutEngine.load(),
     refreshLockState(),
+    refreshBlurSupport(),
     themeEngine.initialize(),
     kbEngine.initialize(),
     loadColorSchemes(),

@@ -14,6 +14,7 @@ import (
 	"aDex/internal/services/coordinator"
 	"aDex/internal/services/settings"
 	"aDex/internal/services/updater"
+	"aDex/internal/services/windowstyle"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -180,7 +181,8 @@ func main() {
 	// so the workaround is deliberately not carried over — leaving them unset
 	// means "no maximum", which is the intended behaviour on multi-monitor
 	// setups.
-	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	advanced := settings.LoadAdvancedSettings()
+	options := application.WebviewWindowOptions{
 		Title:            "aDex",
 		Width:            1600,
 		Height:           1000,
@@ -217,11 +219,20 @@ func main() {
 		// Note WebviewGpuPolicyOnDemand is NOT a middle setting here: WebKitGTK
 		// 6.0 removed ON_DEMAND and Wails maps it to ALWAYS.
 		Linux: application.LinuxWindow{
-			WindowIsTranslucent: false,
-			WebviewGpuPolicy:    linuxGpuPolicy(),
-			Icon:                appIcon,
+			WebviewGpuPolicy: linuxGpuPolicy(advanced.DisableGPU),
+			Icon:             appIcon,
 		},
-	})
+	}
+	if advanced.Translucent {
+		windowstyle.Translucent(&options, advanced.WindowBlur)
+	}
+	window := app.Window.NewWithOptions(options)
+
+	style := windowstyle.NewService(advanced.Translucent, advanced.WindowBlur)
+	if advanced.Translucent {
+		windowstyle.Attach(style, window)
+	}
+	app.RegisterService(application.NewService(style))
 
 	setupSystemTray(app, window)
 
@@ -277,14 +288,14 @@ func debugSetCrashOutput(f *os.File) error {
 // and is changeable from Settings -> Advanced. ADEX_GPU overrides it for a
 // single run (1 = on, 0 = off), which is useful when the crash makes the app
 // hard to reach.
-func linuxGpuPolicy() application.WebviewGpuPolicy {
+func linuxGpuPolicy(disabled bool) application.WebviewGpuPolicy {
 	switch os.Getenv("ADEX_GPU") {
 	case "1":
 		return application.WebviewGpuPolicyAlways
 	case "0":
 		return application.WebviewGpuPolicyNever
 	}
-	if settings.GPUAccelerationDisabled() {
+	if disabled {
 		return application.WebviewGpuPolicyNever
 	}
 	return application.WebviewGpuPolicyAlways

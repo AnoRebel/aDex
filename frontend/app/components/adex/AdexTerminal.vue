@@ -37,6 +37,7 @@ import { pulseKey } from '~/composables/useKeyboardPulse'
 import { Terminal as XTerm } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import { WebglAddon } from '@xterm/addon-webgl'
+import { isWindowTranslucent } from '~/composables/useWindowStyle'
 import { Events } from '~/lib/wailsjs/runtime'
 
 const NERD_FONT_FALLBACK = [
@@ -95,7 +96,12 @@ function initTerminal() {
 
   // Read CSS vars for theme colors
   const style = getComputedStyle(document.documentElement)
-  const bg = style.getPropertyValue('--terminal_bg').trim() || '#05080d'
+  // In a see-through window the page backdrop is the only tinted layer, so the
+  // terminal paints none of its own. xterm needs allowTransparency before open().
+  const translucent = isWindowTranslucent()
+  const bg = translucent
+    ? 'rgba(0, 0, 0, 0)'
+    : style.getPropertyValue('--terminal_bg').trim() || '#05080d'
   const fg = style.getPropertyValue('--terminal_fg').trim() || '#aacfd1'
   const cursor = style.getPropertyValue('--terminal_cursor').trim() || fg
   const selection = style.getPropertyValue('--terminal_selection').trim() || 'rgba(170,207,209,0.3)'
@@ -123,6 +129,7 @@ function initTerminal() {
     cursorBlink: true,
     scrollback: 1500,
     allowProposedApi: true,
+    allowTransparency: translucent,
     theme: {
       background: bg,
       foreground: fg,

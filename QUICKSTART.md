@@ -81,7 +81,7 @@ vim ~/.bashrc
 3. **Adjust Appearance**:
    - Font size: Increase for better readability
    - Theme: Choose a terminal color scheme
-   - Transparency: Adjust window opacity
+   - Transparency: Settings → Advanced → Translucent Window (applies on next launch), then adjust Background Opacity and Blur
 
 ### System Monitoring
 

@@ -1,0 +1,41 @@
+/* assets/css/_window.css
+ *
+ * A see-through window (Settings → Advanced → Translucent window).
+ *
+ * Exactly ONE layer is tinted: .adex-background. Translucent layers multiply,
+ * so two at 85% would be about 98% opaque; everything between the backdrop
+ * and the content is therefore cleared instead. Dialogs, inputs, the boot
+ * screen and the lock screen keep their own solid backgrounds.
+ *
+ * --window-opacity is set by composables/useWindowStyle.ts.
+ */
+
+:root[data-window="translucent"],
+:root[data-window="translucent"] body,
+:root[data-window="translucent"] .main-shell {
+  background: transparent;
+}
+
+/* !important because .solidBackground (grid turned off) uses it too. */
+:root[data-window="translucent"] .adex-background {
+  background-color: color-mix(in srgb, var(--bg-deep) var(--window-opacity, 85%), transparent) !important;
+}
+
+:root[data-window="translucent"] .mod-panel,
+:root[data-window="translucent"] .is-augmented {
+  background: var(--surface-1);
+}
+
+/* xterm paints its own viewport: black in its stylesheet, inline once themed. */
+:root[data-window="translucent"] .xterm .xterm-viewport,
+:root[data-window="translucent"] .xterm .xterm-scrollable-element {
+  background-color: transparent !important;
+}
+
+/* !important to win over the inline value. Not written as "not (…)": an
+ * engine that does not know the feature would then drop the block. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-window="translucent"] {
+    --window-opacity: 100% !important;
+  }
+}

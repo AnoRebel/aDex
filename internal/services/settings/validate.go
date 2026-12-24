@@ -95,6 +95,22 @@ func validateDisplay(s *models.UISettings) bool {
 	return changed
 }
 
+// Window opacity bounds, matching the slider in Settings → Advanced. Below the
+// minimum, text is hard to read over a busy desktop.
+const (
+	minWindowOpacity = 60
+	maxWindowOpacity = 100
+)
+
+// clampWindowOpacity brings the background opacity into range. Returns true
+// when it changed the value.
+func clampWindowOpacity(s *models.UISettings) bool {
+	clamped := min(max(s.Advanced.WindowOpacity, minWindowOpacity), maxWindowOpacity)
+	changed := clamped != s.Advanced.WindowOpacity
+	s.Advanced.WindowOpacity = clamped
+	return changed
+}
+
 // isCustomLayoutID reports whether the id matches a layout the user defined in
 // layouts.json. Errors reading that file are treated as "not custom" — the
 // caller then falls back to the default, which is the safe direction.

@@ -74,6 +74,7 @@ func (s *UIStore) Save(jsonPayload string) error {
 		return fmt.Errorf("invalid UI settings payload: %w", err)
 	}
 
+	clampWindowOpacity(next)
 	next.Version = "1.0"
 	next.UpdatedAt = time.Now()
 
@@ -99,9 +100,11 @@ func (s *UIStore) load() *models.UISettings {
 		// Repair values naming a theme or layout the app does not ship, and
 		// write the repair back so the same fault is not re-reported on every
 		// start. Without this an unresolvable id persists indefinitely.
-		if validateDisplay(v) {
-			s.logger.Warn("Repaired invalid display settings", map[string]interface{}{
+		displayRepaired, opacityRepaired := validateDisplay(v), clampWindowOpacity(v)
+		if displayRepaired || opacityRepaired {
+			s.logger.Warn("Repaired invalid UI settings", map[string]interface{}{
 				"theme": v.Display.Theme, "layout": v.Display.Layout,
+				"windowOpacity": v.Advanced.WindowOpacity,
 			})
 			if err := s.persist(v); err != nil {
 				s.logger.Warn("Failed to persist repaired UI settings", map[string]interface{}{"error": err.Error()})
@@ -175,24 +178,20 @@ func (s *UIStore) persist(v *models.UISettings) error {
 	return nil
 }
 
-// GPUAccelerationDisabled reports whether the user turned off webview GPU
-// acceleration in Settings → Advanced.
+// LoadAdvancedSettings returns the saved Settings → Advanced values, or the
+// defaults when there are none to read.
 //
 // Read directly from the file rather than through the store, because the
 // window is constructed before services start — there is no coordinator to
 // ask yet.
-func GPUAccelerationDisabled() bool {
+func LoadAdvancedSettings() models.UIAdvancedSettings {
 	data, err := os.ReadFile(filepath.Join(appdir.Config(), uiSettingsFileName))
 	if err != nil {
-		return false
+		return models.DefaultUISettings().Advanced
 	}
-	var probe struct {
-		Advanced struct {
-			DisableGPU bool `json:"disableGpu"`
-		} `json:"advanced"`
+	s := models.DefaultUISettings()
+	if err := json.Unmarshal(data, s); err != nil {
+		return models.DefaultUISettings().Advanced
 	}
-	if err := json.Unmarshal(data, &probe); err != nil {
-		return false
-	}
-	return probe.Advanced.DisableGPU
+	return s.Advanced
 }

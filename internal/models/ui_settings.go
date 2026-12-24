@@ -117,6 +117,12 @@ type UIAdvancedSettings struct {
 	DisableGPU                bool `json:"disableGpu"`
 	Notifications             bool `json:"notifications"`
 	Frameless                 bool `json:"frameless"`
+	// Translucent opens a see-through window. Read once, at window creation.
+	Translucent bool `json:"translucent"`
+	// WindowOpacity is the background's opacity in percent when Translucent.
+	WindowOpacity int `json:"windowOpacity"`
+	// WindowBlur asks the desktop to blur what shows through.
+	WindowBlur bool `json:"windowBlur"`
 }
 
 // DefaultUISettings mirrors getDefaultSettings() in AdexSettingsModal.vue
@@ -183,6 +189,9 @@ func DefaultUISettings() *UISettings {
 			DisableGPU:                false,
 			Notifications:             true,
 			Frameless:                 false,
+			Translucent:               false,
+			WindowOpacity:             85,
+			WindowBlur:                true,
 		},
 	}
 }

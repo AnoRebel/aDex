@@ -146,6 +146,19 @@ right, and `RESET DEFAULTS` / `CANCEL` / `SAVE` along the bottom.
 | **Advanced** | Diagnostics and lower-level options |
 | **Updates** | Update checking |
 
+### Translucent window
+
+Settings → Advanced → **Translucent Window** lets the desktop show through the
+background and the terminal. It is off by default and applies on next launch.
+Once on:
+
+- **Background Opacity** (60–100%) changes as you drag. Raise it if text is
+  hard to read over a bright desktop, especially in the Blade and Navy themes.
+- **Blur Behind Window** asks the desktop to blur what shows through. On Linux
+  it changes at once, and needs Wayland, GTK 4.24 or later and a compositor
+  that supports it, such as Hyprland. The compositor's own settings decide how
+  strong it is. On macOS and Windows it applies on next launch.
+
 ### Globe style
 
 Settings → Theme → **Globe style** chooses how the world view in the right
