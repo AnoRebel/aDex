@@ -731,13 +731,12 @@ docs(readme): update installation instructions
 
 ## Wails v3 Workflow
 
-This project targets **Wails v3** (`github.com/wailsapp/wails/v3`). v3 is in
-beta and ships fixes frequently, so the project tracks the latest beta rather
-than pinning to one. Last verified against **v3.0.0-beta.14** (2026-08-26).
+This project targets **Wails v3** (`github.com/wailsapp/wails/v3`), pinned to
+**v3.2.0**.
 
 ```bash
-# Install the CLI (one-time; re-run to pick up newer betas)
-go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+# Install the CLI, at the version in go.mod
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
 
 # Check the toolchain (Linux needs GTK4 + WebKitGTK 6.0)
 wails3 doctor
@@ -763,13 +762,24 @@ The Nuxt static bundle is emitted to `frontend/dist` (set via
 `main.go` embeds. That directory is generated and gitignored, so a clean
 checkout must build the frontend before `go build` will succeed.
 
-### Upstream beta churn
+### Updating Wails
 
-Because the project tracks the latest beta, an upstream release can break the
-build between one day and the next. That is expected, not a defect in this
-codebase: re-run `go get github.com/wailsapp/wails/v3@latest`, reinstall the
-CLI so the two versions match, and re-verify. Keep the CLI and the Go module
-on the same beta.
+These must all name the same release: `wailsapp/wails/v3` in `go.mod`,
+`@wailsio/runtime` in `frontend/package.json`, `WAILS_VERSION` in
+`.github/workflows/build.yml`, and your installed CLI. Go and Bun are pinned the
+same way: `go.mod` with `GO_VERSION` in the workflow, and `packageManager` in
+`frontend/package.json`, which the workflow reads.
+
+### Window translucency
+
+`internal/services/windowstyle` sets up the see-through window. Whether a window
+is translucent is fixed when it is created, so the page learns it from the start
+URL (`/?window=translucent`), not from the saved setting. Opacity is CSS
+(`_window.css`, `useWindowStyle.ts`).
+
+On Linux, blur is requested with `backdrop-filter` in a GTK stylesheet. Do not
+bind `ext-background-effect-v1` directly: GTK 4.24 already holds that object for
+each window, and a second one is a fatal protocol error.
 
 ### Binding regeneration
 
@@ -837,7 +847,7 @@ Features needing evidence: `desktop-shell-layout`, `theme-engine`,
 
 ## Additional Resources
 
-- [Wails v3 Documentation](https://v3.wails.io/)
+- [Wails v3 Documentation](https://wails.io/)
 - [Nuxt 4 Documentation](https://nuxt.com/)
 - [Vue 3 Documentation](https://vuejs.org/)
 - [Go Documentation](https://golang.org/)

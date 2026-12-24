@@ -6,16 +6,16 @@ Get up and running with aDex-UI in under 5 minutes!
 
 ### Option 1: Download Pre-built Binary
 
-1. **Download for your platform**:
-   - [Windows (x64)](https://github.com/adex-ui/adex-ui/releases/latest/download/aDex-UI_Windows_x64.exe)
-   - [macOS (Intel)](https://github.com/adex-ui/adex-ui/releases/latest/download/aDex-UI_macOS_intel.dmg)
-   - [macOS (Apple Silicon)](https://github.com/adex-ui/adex-ui/releases/latest/download/aDex-UI_macOS_arm64.dmg)
-   - [Linux (x64)](https://github.com/adex-ui/adex-ui/releases/latest/download/aDex-UI_Linux_x64.tar.gz)
+1. **Download for your platform** (arm64 builds are on the [releases page](https://github.com/AnoRebel/aDex/releases/latest)):
+   - [Windows (x64)](https://github.com/AnoRebel/aDex/releases/latest/download/adex-amd64-installer-windows-amd64.exe)
+   - [macOS (Intel)](https://github.com/AnoRebel/aDex/releases/latest/download/adex-darwin-amd64.app.zip)
+   - [macOS (Apple Silicon)](https://github.com/AnoRebel/aDex/releases/latest/download/adex-darwin-arm64.app.zip)
+   - [Linux (x64 AppImage)](https://github.com/AnoRebel/aDex/releases/latest/download/adex-x86_64-linux-amd64.AppImage); `.deb`, `.rpm` and Arch packages are also available
 
 2. **Install and run**:
-   - **Windows**: Run the installer or extract and run `aDex-UI.exe`
-   - **macOS**: Open the DMG and drag aDex-UI to Applications
-   - **Linux**: Extract the archive and run `./aDex-UI`
+   - **Windows**: Run the installer
+   - **macOS**: Unzip and drag aDex to Applications
+   - **Linux**: `chmod +x` the AppImage and run it, or install the package
 
 ### Option 2: Build from Source
 
@@ -29,8 +29,8 @@ Get up and running with aDex-UI in under 5 minutes!
 
 2. **Clone and build**:
    ```bash
-   git clone https://github.com/adex-ui/adex-ui.git
-   cd adex-ui
+   git clone https://github.com/AnoRebel/aDex.git
+   cd aDex
    task build
    ```
 
@@ -39,7 +39,7 @@ Get up and running with aDex-UI in under 5 minutes!
 ### 1. Start aDex-UI
 Double-click the application or run from terminal:
 ```bash
-./aDex-UI
+./bin/adex
 ```
 
 ### 2. Create Your First Terminal Tab
@@ -273,9 +273,8 @@ cd /path/to/folder
 3. Disable visual effects in settings
 
 ### Community Support
-- **GitHub Issues**: [Report bugs](https://github.com/adex-ui/adex-ui/issues)
-- **Discussions**: [Q&A and discussions](https://github.com/adex-ui/adex-ui/discussions)
-- **Wiki**: [Additional documentation](https://github.com/adex-ui/adex-ui/wiki)
+- **GitHub Issues**: [Report bugs](https://github.com/AnoRebel/aDex/issues)
+- **Documentation**: [docs folder](https://github.com/AnoRebel/aDex/tree/main/docs)
 
 ## 🎉 Next Steps
 

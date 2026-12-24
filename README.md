@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Go-1.27+-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go">
-  <img src="https://img.shields.io/badge/Wails-v3_beta-D32A2D?style=for-the-badge&logo=wails&logoColor=white" alt="Wails">
+  <img src="https://img.shields.io/badge/Wails-v3.2-D32A2D?style=for-the-badge&logo=wails&logoColor=white" alt="Wails">
   <img src="https://img.shields.io/badge/Nuxt-4.x-00DC82?style=for-the-badge&logo=nuxt&logoColor=white" alt="Nuxt">
   <img src="https://img.shields.io/badge/Vue-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white" alt="Vue">
   <img src="https://img.shields.io/badge/TypeScript-6.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
@@ -44,6 +44,7 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 - 7 layout presets, plus user-defined layouts in `layouts.json`
 - Every panel individually toggleable and reorderable
 - Movable, resizable settings panel
+- Optional translucent window with adjustable background opacity and blur
 
 🔒 **Session Lock**
 - Passphrase-protected lock screen with idle auto-lock (`Ctrl+Shift+L`)
@@ -87,7 +88,7 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 
 ## Technology Stack
 
-- **Backend**: Go 1.27+ with Wails v3 (beta)
+- **Backend**: Go 1.27+ with Wails v3.2
 - **Frontend**: Nuxt v4 + Vue 3 + TypeScript + Pinia
 - **Terminal**: xterm.js v5 with WebGL addon
 - **Monitoring**: gopsutil for cross-platform system metrics
@@ -125,12 +126,10 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 
 - Go 1.27+ (latest stable)
 - Bun 1.5+ or Node.js 20+ LTS
-- Wails v3 CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
+- Wails v3 CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0`
 
-  Wails v3 is in beta and ships fixes frequently, so this project tracks the
-  latest beta rather than pinning. Verified against **v3.0.0-beta.14**
-  (2026-08-26). Run `wails3 doctor` to check your environment; on Linux it
-  needs GTK4 and WebKitGTK 6.0.
+  Use the same version as `go.mod`. Run `wails3 doctor` to check your
+  environment; on Linux it needs GTK4 and WebKitGTK 6.0.
 
 ### Development
 

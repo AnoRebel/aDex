@@ -143,7 +143,7 @@ right, and `RESET DEFAULTS` / `CANCEL` / `SAVE` along the bottom.
 | **Network** | Ping target and refresh behaviour |
 | **Security** | Security-related options |
 | **System** | Startup directory and system behaviour |
-| **Advanced** | Diagnostics and lower-level options |
+| **Advanced** | Window style (frameless, translucent), GPU acceleration, notifications, file manager view, diagnostics |
 | **Updates** | Update checking |
 
 ### Translucent window

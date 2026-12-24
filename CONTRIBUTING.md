@@ -8,7 +8,7 @@ open a pull request.
 
 ```bash
 # One-time
-go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
 wails3 doctor          # verifies the toolchain; Linux needs GTK4 + WebKitGTK 6.0
 cd frontend && bun install
 
@@ -17,11 +17,10 @@ wails3 dev             # live-reloading app
 wails3 task build      # production binary at bin/adex
 ```
 
-aDex tracks the latest Wails v3 **beta** rather than pinning, because v3 is
-pre-stable and ships fixes frequently. An upstream release can break the build
-between one day and the next; that is expected, not a defect in this codebase.
-Re-run `go get github.com/wailsapp/wails/v3@latest`, reinstall the CLI so the
-two match, and re-verify.
+Wails is pinned to a stable v3 release. To move to a newer one, change it in
+`go.mod`, `@wailsio/runtime` in `frontend/package.json` and `WAILS_VERSION` in
+`.github/workflows/build.yml` together, reinstall the CLI at the same version,
+and re-verify.
 
 ## Project layout
 

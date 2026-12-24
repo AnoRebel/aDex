@@ -199,18 +199,19 @@ sudo ./install.sh
 ## Dependencies
 
 ### System Dependencies
-- **Go**: 1.23+
+- **Go**: 1.27+
 - **Node.js**: 22+
+- **Bun**: 1.5+
 - **Task**: go-task latest
-- **Wails3**: v3.0.0-alpha.36+
+- **Wails3**: v3.2.0
 
 ### Build Dependencies
-- **Linux**: libgtk-3-dev, libwebkit2gtk-4.1-dev
+- **Linux**: libgtk-4-dev, libwebkitgtk-6.0-dev
 - **macOS**: Xcode Command Line Tools
 - **Windows**: Visual Studio Build Tools
 
 ### Runtime Dependencies
-- **Linux**: libgtk-3-0, libwebkit2gtk-4.1-0
+- **Linux**: libgtk-4-1, libwebkitgtk-6.0-4
 - **macOS**: macOS 10.15+
 - **Windows**: Windows 10+ with WebView2
 
@@ -338,10 +339,10 @@ Copies that skip the bridging release need one manual download.
 ## Maintenance
 
 ### Version Updates
-1. Update version in `build/config.yml`
-2. Update version in package metadata files
-3. Tag release with semantic versioning
-4. Run full test suite before release
+1. Update `info.version` in `build/config.yml`
+2. Update the same version in the metadata under `build/darwin`, `build/linux/nfpm` and `build/windows`
+3. Run the full test suite (`task verify`)
+4. Push a `v<version>` tag; CI builds, signs and publishes the release
 
 ### Platform Support
 - Regularly test on all supported platforms

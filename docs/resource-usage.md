@@ -14,6 +14,9 @@ based on observation rather than estimation.
 | **Wails** | v3.0.0-beta.14 |
 | **Date** | 2026-08-27 |
 
+These figures predate Wails 3.2 and the translucent window, whose cost has not
+been measured on an idle machine.
+
 Method: launch the packaged binary from a directory outside the repository,
 wait 35 seconds for services to settle, then sample. Memory is the sum of
 resident set size across the whole process tree. CPU is sampled with `top`

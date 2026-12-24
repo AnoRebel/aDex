@@ -140,13 +140,13 @@ This guide helps diagnose and resolve common issues with aDex.
    ```bash
    # Ubuntu/Debian
    sudo apt-get update
-   sudo apt-get install build-essential libgtk-3-dev libwebkit2gtk-4.0-dev
+   sudo apt-get install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
 
    # Fedora
-   sudo dnf install gcc gcc-c++ gtk3-devel webkit2gtk4.0-devel
+   sudo dnf install gcc gcc-c++ gtk4-devel webkitgtk6.0-devel
 
    # Arch Linux
-   sudo pacman -S base-devel gtk3 webkit2gtk
+   sudo pacman -S base-devel gtk4 webkitgtk-6.0
    ```
 
 2. **Install additional dependencies**:
@@ -449,6 +449,19 @@ This guide helps diagnose and resolve common issues with aDex.
 3. **Check CSS variables**:
    - Open developer tools
    - Inspect CSS variables in :root
+
+### Window Not See-Through or Not Blurred
+
+**Problem**: Translucent Window is on, but the window is solid or has no blur
+
+**Solution**:
+1. **Restart aDex**: Translucent Window applies on next launch.
+2. **Lower Background Opacity**: at 100% nothing shows through.
+3. **Check for a reduced-transparency setting**: aDex stays solid when the
+   system asks for less transparency.
+4. **No blur on Linux**: it needs Wayland, GTK 4.24 or later and a compositor
+   that supports it, with blur enabled in the compositor. The hint under
+   **Blur Behind Window** says whether aDex can change it on your desktop.
 
 ### Display Scaling Issues
 
