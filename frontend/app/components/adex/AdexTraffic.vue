@@ -298,7 +298,7 @@ useIntervalFn(poll, trafficIntervalMs, { immediate: true, immediateCallback: tru
 
 .traffic-total-label {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   letter-spacing: 0.1em;
 }
 
@@ -327,7 +327,7 @@ useIntervalFn(poll, trafficIntervalMs, { immediate: true, immediateCallback: tru
 
 .chart-direction {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   letter-spacing: 0.1em;
 }
 
@@ -363,7 +363,7 @@ useIntervalFn(poll, trafficIntervalMs, { immediate: true, immediateCallback: tru
   flex-direction: column;
   justify-content: space-between;
   font-size: 0.8vh;
-  opacity: 0.4;
+  opacity: max(0.4, var(--faint-floor, 0));
   pointer-events: none;
   padding: 0.1vh 0;
   text-align: right;
@@ -374,7 +374,7 @@ useIntervalFn(poll, trafficIntervalMs, { immediate: true, immediateCallback: tru
   display: flex;
   justify-content: space-between;
   font-size: 0.9vh;
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
   padding-top: 0.2vh;
   text-transform: uppercase;
   letter-spacing: 0.05em;

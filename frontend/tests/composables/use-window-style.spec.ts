@@ -9,6 +9,7 @@ const opacity = () => root.style.getPropertyValue('--window-opacity')
 function reset() {
   delete root.dataset.window
   root.style.removeProperty('--window-opacity')
+  root.style.removeProperty('--faint-floor')
   localStorage.clear()
 }
 
@@ -34,6 +35,18 @@ describe('useWindowStyle', () => {
     await nextTick()
     await nextTick()
     expect(opacity()).toBe('90%')
+  })
+
+  it('draws faint labels at full strength only in a see-through window', () => {
+    const floor = () => root.style.getPropertyValue('--faint-floor')
+    applyWindowOpacity(70)
+    expect(floor()).toBe('0')
+
+    root.dataset.window = 'translucent'
+    applyWindowOpacity(94)
+    expect(floor()).toBe('1')
+    applyWindowOpacity(95)
+    expect(floor()).toBe('0')
   })
 
   it.each([[10, '60%'], [400, '100%'], [undefined, '85%'], [Number.NaN, '85%'], ['70', '85%']])(

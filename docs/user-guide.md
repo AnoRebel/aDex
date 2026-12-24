@@ -154,6 +154,7 @@ Once on:
 
 - **Background Opacity** (60–100%) changes as you drag. Raise it if text is
   hard to read over a bright desktop, especially in the Blade and Navy themes.
+  Below 95%, dimmed labels switch to the full text colour.
 - **Blur Behind Window** asks the desktop to blur what shows through. On Linux
   it changes at once, and needs Wayland, GTK 4.24 or later and a compositor
   that supports it, such as Hyprland. The compositor's own settings decide how

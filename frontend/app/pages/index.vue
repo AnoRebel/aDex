@@ -1410,7 +1410,7 @@ onUnmounted(() => {
 }
 .shell-empty-cta-symbol {
   font-size: 1.4em;
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
 }
 .shell-empty-error {
   max-width: 60ch;

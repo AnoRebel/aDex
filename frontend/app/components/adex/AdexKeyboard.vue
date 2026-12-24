@@ -587,7 +587,7 @@ watch(pulseId, () => {
   position: relative;
   z-index: 1;
   font-size: 0.8vh;
-  opacity: 0.4;
+  opacity: max(0.4, var(--faint-floor, 0));
   line-height: 1;
   margin-top: 0.1vh;
 }
@@ -595,7 +595,7 @@ watch(pulseId, () => {
 /* Show shift char more prominently when shift/caps is active */
 .kb-key:hover .kb-key-shift,
 .kb-key.modifier-active .kb-key-shift {
-  opacity: 0.8;
+  opacity: max(0.8, var(--faint-floor, 0));
 }
 
 /* Function keys styling */

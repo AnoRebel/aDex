@@ -67,7 +67,7 @@ func Attach(s *Service, window *application.WebviewWindow) {
 // BlurIsLive reports whether SetBlur affects the running window. Where it is
 // false, the saved setting applies at the next start, or the desktop decides.
 func (s *Service) BlurIsLive() bool {
-	return s.translucent && blurSupported()
+	return s.translucent && application.InvokeSyncWithResult(blurSupported)
 }
 
 // SetBlur turns the blur behind a running translucent window on or off. It

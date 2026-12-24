@@ -7,7 +7,8 @@
  * and the content is therefore cleared instead. Dialogs, inputs, the boot
  * screen and the lock screen keep their own solid backgrounds.
  *
- * --window-opacity is set by composables/useWindowStyle.ts.
+ * --window-opacity and --faint-floor are set by composables/useWindowStyle.ts.
+ * The second lifts dimmed labels to the full text colour at low opacity.
  */
 
 :root[data-window="translucent"],
@@ -37,5 +38,6 @@
 @media (prefers-reduced-transparency: reduce) {
   :root[data-window="translucent"] {
     --window-opacity: 100% !important;
+    --faint-floor: 0 !important;
   }
 }

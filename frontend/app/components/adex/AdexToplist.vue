@@ -456,7 +456,7 @@ const cmItems = computed<ContextMenuItems>(() => {
 }
 
 .toplist-filter-prefix {
-  opacity: 0.5;
+  opacity: max(0.5, var(--faint-floor, 0));
   user-select: none;
 }
 
@@ -518,7 +518,7 @@ const cmItems = computed<ContextMenuItems>(() => {
  * layout intact. */
 .title-right :deep(.toplist-count),
 .toplist-count {
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
   margin-right: 0.4vw;
 }
 
@@ -531,7 +531,7 @@ const cmItems = computed<ContextMenuItems>(() => {
   font-size: 1.2vh;
   line-height: 1;
   padding: 0 0.2vw;
-  opacity: 0.55;
+  opacity: max(0.55, var(--faint-floor, 0));
   transition: opacity 120ms;
 }
 

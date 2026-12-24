@@ -3,15 +3,19 @@
 package windowstyle
 
 /*
-#cgo pkg-config: gtk4
+#cgo pkg-config: gtk4 gtk4-wayland
 #include <gtk/gtk.h>
+#include <gdk/wayland/gdkwayland.h>
 
 static GtkCssProvider *adex_style = NULL;
 
 // GTK passes backdrop-filter on a window to the compositor
-// (ext-background-effect-v1) from 4.24 on. Older versions cannot ask.
+// (ext-background-effect-v1) from 4.24 on, if the compositor offers it.
 static gboolean adex_blur_supported(void) {
-	return gtk_check_version(4, 24, 0) == NULL;
+	GdkDisplay *display = gdk_display_get_default();
+	return gtk_check_version(4, 24, 0) == NULL
+		&& display != NULL && GDK_IS_WAYLAND_DISPLAY(display)
+		&& gdk_wayland_display_query_registry(display, "ext_background_effect_manager_v1");
 }
 
 static void adex_apply_style(gboolean blur) {
@@ -41,4 +45,5 @@ func applyStyle(blur bool) {
 	C.adex_apply_style(on)
 }
 
+// blurSupported must run on the GTK main thread too.
 func blurSupported() bool { return C.adex_blur_supported() != 0 }

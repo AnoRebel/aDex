@@ -231,10 +231,10 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  opacity: 0.85;
+  opacity: max(0.85, var(--faint-floor, 0));
 }
 
-.geo-row > span:first-child { opacity: 0.6; flex: none; }
+.geo-row > span:first-child { opacity: max(0.6, var(--faint-floor, 0)); flex: none; }
 
 /* ISP and location routinely overflow a column this narrow; clip them rather
    than letting the row wrap and shift the panel height. */

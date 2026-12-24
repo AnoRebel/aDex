@@ -114,5 +114,5 @@
 .section-title .title-right {
   flex: 0 0 auto;
   font-size: var(--t-xs);
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
 }

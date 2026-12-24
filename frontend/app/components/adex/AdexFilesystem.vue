@@ -879,7 +879,7 @@ onMounted(async () => {
 
 .fs-header-path {
   font-size: 1vh;
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
   max-width: 20vw;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -906,7 +906,7 @@ onMounted(async () => {
 
 /* Grid view specifics */
 .fs-item-special {
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
 }
 
 .fs-item-special:hover {
@@ -935,7 +935,7 @@ onMounted(async () => {
   font-size: 1vh;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  opacity: 0.5;
+  opacity: max(0.5, var(--faint-floor, 0));
   border-bottom: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
   cursor: pointer;
   user-select: none;
@@ -947,7 +947,7 @@ onMounted(async () => {
 .fs-list-header .list-date { flex: 1.5; text-align: right; }
 
 .fs-list-item-special {
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 .fs-list-item-special:hover {
@@ -967,14 +967,14 @@ onMounted(async () => {
   grid-column: 1 / -1;
   text-align: center;
   padding: 2vh 0;
-  opacity: 0.4;
+  opacity: max(0.4, var(--faint-floor, 0));
   font-size: 1.1vh;
   text-transform: uppercase;
   letter-spacing: 0.2em;
 }
 
 .fs-empty-list {
-  opacity: 0.4;
+  opacity: max(0.4, var(--faint-floor, 0));
 }
 
 /* Disk list overlay */
@@ -1021,7 +1021,7 @@ onMounted(async () => {
 }
 
 .fs-disk-device {
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 .fs-disk-mount {
@@ -1067,13 +1067,13 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   font-size: 0.85vh;
-  opacity: 0.5;
+  opacity: max(0.5, var(--faint-floor, 0));
 }
 
 /* Disk bar at bottom */
 .disk-bar-label {
   font-size: 0.9vh;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;

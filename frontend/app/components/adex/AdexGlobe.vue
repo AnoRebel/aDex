@@ -467,7 +467,7 @@ onUnmounted(() => {
   letter-spacing: 0.1em;
   white-space: nowrap;
   margin-top: 0.1vh;
-  opacity: 0.8;
+  opacity: max(0.8, var(--faint-floor, 0));
 }
 
 .globe-info {
@@ -482,7 +482,7 @@ onUnmounted(() => {
 
 .globe-info-label {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   letter-spacing: 0.05em;
 }
 

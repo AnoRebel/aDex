@@ -23,7 +23,9 @@ a running window.
 
 - `blur-off-on.png`: the same window over a checkerboard at 60% opacity, blur
   off (top) and then switched on without a restart (bottom).
-- `settings.png`: the controls, in a dialog that stays solid.
+- `settings.png`: the controls, in a dialog that stays solid. Taken on sway,
+  which cannot blur, so the hint says the desktop does not allow it. On Hyprland
+  the same check reports that blur changes at once.
 - With `WAYLAND_DEBUG=client`, no `set_blur_region` is sent while blur is off;
   one covering the whole window is sent when it is switched on.
 - Works with a GTK theme that colours window backgrounds.
@@ -40,4 +42,8 @@ a running window.
 Terminal text over a pure white desktop, the worst case. Most themes stay at
 4.5:1 or above. Blade (3.8) and Navy (4.1) drop below it and need 92% and 89%.
 Red (3.6) and Interstellar (2.4) are already below it in a solid window.
-Dimmer labels in Cyborg, Nord and Matrix drop below it too.
+
+Below 95% opacity, dimmed labels use the full text colour. Over white at 85%
+that takes them from 4.0 to 6.4 in Cyborg, 3.2 to 4.8 in Nord and 2.3 to 3.4 in
+Matrix, whose accent colour is itself too dark to reach 4.5. Calculated from the
+theme colours.

@@ -382,7 +382,7 @@ html, body {
   flex-shrink: 0;
   text-align: right;
   font-size: 1vh;
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
 }
 
 /* Center Section (Terminal) */
@@ -611,9 +611,9 @@ html, body {
 }
 
 .fs-list-item .list-name { flex: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fs-list-item .list-type { flex: 1; opacity: 0.6; }
-.fs-list-item .list-size { flex: 1; text-align: right; opacity: 0.6; }
-.fs-list-item .list-date { flex: 1.5; text-align: right; opacity: 0.6; }
+.fs-list-item .list-type { flex: 1; opacity: max(0.6, var(--faint-floor, 0)); }
+.fs-list-item .list-size { flex: 1; text-align: right; opacity: max(0.6, var(--faint-floor, 0)); }
+.fs-list-item .list-date { flex: 1.5; text-align: right; opacity: max(0.6, var(--faint-floor, 0)); }
 
 /* Disk Usage Bar */
 .fs-disk-bar {
@@ -722,7 +722,7 @@ html, body {
 
 .mod-clock em {
   font-style: normal;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 /* System Info Module */
@@ -738,7 +738,7 @@ html, body {
 }
 
 .mod-sysinfo .sysinfo-label {
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -766,7 +766,7 @@ html, body {
 
 .mod-hardware .hw-label {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 /* CPU Info Module */
@@ -800,7 +800,7 @@ html, body {
 
 .mod-cpu .cpu-stats .stat-label {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 /* RAM Watcher Module */
@@ -878,7 +878,7 @@ html, body {
   gap: 0.5vw;
   padding-bottom: 0.2vh;
   border-bottom: var(--border_width) solid var(--border_color);
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -913,7 +913,7 @@ html, body {
 
 .mod-netstat .netstat-label {
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: max(0.6, var(--faint-floor, 0));
 }
 
 .mod-netstat .netstat-value {
@@ -946,7 +946,7 @@ html, body {
   display: flex;
   justify-content: space-between;
   font-size: 0.9vh;
-  opacity: 0.7;
+  opacity: max(0.7, var(--faint-floor, 0));
 }
 
 /* Animations */
@@ -1035,7 +1035,7 @@ html, body {
 
 /* Utility */
 .text-accent { color: var(--color_accent); }
-.text-dimmed { opacity: 0.5; }
+.text-dimmed { opacity: max(0.5, var(--faint-floor, 0)); }
 .text-uppercase { text-transform: uppercase; }
 .font-light { font-family: var(--font_main_light); }
 
