@@ -2,9 +2,8 @@
  *
  * Canonical theme tokens. These names are the contract between
  * `composables/useTheme.ts` (theme engine v2, section 3) and the rest of the
- * stylesheet. Older `--color_r/g/b` names from main.css are kept for
- * backward compatibility but should be considered deprecated; use the
- * `--accent-*` family below for new rules.
+ * stylesheet. `--color_r/g/b` are only for scripts that need the numbers; in
+ * styles use the `--accent-*` family below.
  */
 
 :root {

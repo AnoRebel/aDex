@@ -889,7 +889,7 @@ onMounted(async () => {
 
 .fs-header-btn {
   background: transparent;
-  border: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
+  border: var(--border_width) solid rgba(var(--accent-rgb), 0.3);
   color: var(--color_accent);
   font-family: var(--font_main);
   font-size: 1vh;
@@ -900,7 +900,7 @@ onMounted(async () => {
 }
 
 .fs-header-btn:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   border-color: var(--color_accent);
 }
 
@@ -923,7 +923,7 @@ onMounted(async () => {
 
 .fs-item.active {
   border-color: var(--color_accent);
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 /* List view specifics */
@@ -936,7 +936,7 @@ onMounted(async () => {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   opacity: max(0.5, var(--faint-floor, 0));
-  border-bottom: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+  border-bottom: var(--border_width) solid rgba(var(--accent-rgb), 0.2);
   cursor: pointer;
   user-select: none;
 }
@@ -955,7 +955,7 @@ onMounted(async () => {
 }
 
 .fs-list-item.active {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   border-left: 2px solid var(--color_accent);
 }
 
@@ -1004,13 +1004,13 @@ onMounted(async () => {
 
 .fs-disk-entry {
   padding: 0.4vh 0.3vw;
-  border-bottom: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+  border-bottom: var(--border_width) solid rgba(var(--accent-rgb), 0.08);
   cursor: pointer;
   transition: background 0.15s;
 }
 
 .fs-disk-entry:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .fs-disk-entry-top {

@@ -396,7 +396,7 @@ useIntervalFn(poll, pingIntervalMs, { immediate: true, immediateCallback: true }
   letter-spacing: 0.2em;
   opacity: max(0.5, var(--faint-floor, 0));
   padding: 0.6vh 0 0.2vh 0;
-  border-top: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.15);
+  border-top: var(--border_width) solid rgba(var(--accent-rgb), 0.15);
   margin-top: 0.4vh;
 }
 </style>

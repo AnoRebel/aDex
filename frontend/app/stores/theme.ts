@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { useStorage } from '@vueuse/core'
 
 // Must match useAdexTheme's DEFAULT_THEME_ID and a real id in
 // frontend/app/assets/data/themes-index.json. This store previously
@@ -74,6 +75,12 @@ interface ThemeState {
 
   // Legacy support
   predefinedThemes: Record<string, Theme>
+}
+
+/** The theme chosen in Settings, or '' if there is none. */
+function savedThemeId(): string {
+  const settings = useStorage<{ display?: { theme?: string } }>('adex-settings', {})
+  return settings.value?.display?.theme ?? ''
 }
 
 export const useThemeStore = defineStore('theme', {
@@ -567,8 +574,10 @@ export const useThemeStore = defineStore('theme', {
           }
         })
 
-        // Apply aDex-UI theme CSS variables for the current theme
-        this.applyAdexTheme(this.currentThemeId)
+        // Restore the theme picked in Settings. The legacy composable's current
+        // theme is only the fallback: it does not know about that choice, and
+        // applying it here would also save it over the user's.
+        await this.applyAdexTheme(savedThemeId() || this.currentThemeId)
 
         this.isInitialized = true
       } catch (error) {

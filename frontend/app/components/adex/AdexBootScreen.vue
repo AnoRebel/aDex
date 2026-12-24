@@ -478,8 +478,8 @@ onBeforeUnmount(() => {
     0deg,
     transparent,
     transparent 0.2vh,
-    rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.015) 0.2vh,
-    rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.015) 0.4vh
+    rgba(var(--accent-rgb), 0.015) 0.2vh,
+    rgba(var(--accent-rgb), 0.015) 0.4vh
   );
 }
 
@@ -540,12 +540,12 @@ onBeforeUnmount(() => {
 }
 
 .boot-title::before {
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.7);
+  color: rgba(var(--accent-rgb), 0.7);
   z-index: -1;
 }
 
 .boot-title::after {
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.5);
+  color: rgba(var(--accent-rgb), 0.5);
   z-index: -2;
 }
 
@@ -607,7 +607,7 @@ onBeforeUnmount(() => {
 .boot-subtitle {
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: clamp(0.7rem, 1.4vh, 1rem);
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.5);
+  color: rgba(var(--accent-rgb), 0.5);
   letter-spacing: 0.6vw;
   text-transform: uppercase;
   margin-top: 0.8vh;
@@ -639,12 +639,12 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: baseline;
   gap: 0.6vw;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.6);
+  color: rgba(var(--accent-rgb), 0.6);
   animation: boot-msg-appear 0.15s ease-out forwards;
 }
 
 .boot-message.done {
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.8);
+  color: rgba(var(--accent-rgb), 0.8);
 }
 
 .boot-message.current {
@@ -658,14 +658,14 @@ onBeforeUnmount(() => {
   width: 1.4vw;
   text-align: center;
   font-weight: bold;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.55);
+  color: rgba(var(--accent-rgb), 0.55);
 }
 
 .boot-message-tag {
   flex-shrink: 0;
   min-width: 7vw;
   text-align: right;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.45);
+  color: rgba(var(--accent-rgb), 0.45);
   letter-spacing: 0.08em;
 }
 
@@ -716,7 +716,7 @@ onBeforeUnmount(() => {
 .boot-progress-track {
   flex: 1;
   height: 0.4vh;
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   position: relative;
   overflow: hidden;
 }
@@ -738,7 +738,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.4)
+    rgba(var(--accent-rgb), 0.4)
   );
 }
 
@@ -755,7 +755,7 @@ onBeforeUnmount(() => {
 .boot-version {
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: clamp(0.6rem, 1vh, 0.8rem);
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.3);
+  color: rgba(var(--accent-rgb), 0.3);
   letter-spacing: 0.2vw;
   opacity: 0;
   transition: opacity 0.4s ease-out;

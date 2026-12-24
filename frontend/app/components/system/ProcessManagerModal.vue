@@ -718,14 +718,14 @@ function close() {
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color:
-    rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.25)
+    rgba(var(--accent-rgb), 0.25)
     transparent;
 }
 
 .pm-rows::-webkit-scrollbar { width: 0.5vw; }
 .pm-rows::-webkit-scrollbar-track { background: transparent; }
 .pm-rows::-webkit-scrollbar-thumb {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.25);
+  background: rgba(var(--accent-rgb), 0.25);
 }
 
 .pm-row {
@@ -736,7 +736,7 @@ function close() {
 .pm-row:hover { background: rgba(255, 255, 255, 0.04); }
 
 .pm-row.active {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.16);
+  background: rgba(var(--accent-rgb), 0.16);
   outline: var(--rule-width, 1px) solid var(--accent);
   outline-offset: -1px;
 }

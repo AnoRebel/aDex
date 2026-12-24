@@ -487,7 +487,7 @@ const cmItems = computed<ContextMenuItems>(() => {
   min-height: calc(3 * 16px);
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.25) transparent;
+  scrollbar-color: rgba(var(--accent-rgb), 0.25) transparent;
 }
 
 .toplist-rows::-webkit-scrollbar {
@@ -499,11 +499,11 @@ const cmItems = computed<ContextMenuItems>(() => {
 }
 
 .toplist-rows::-webkit-scrollbar-thumb {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.25);
+  background: rgba(var(--accent-rgb), 0.25);
 }
 
 .toplist-row.active {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.18);
+  background: rgba(var(--accent-rgb), 0.18);
   outline: var(--border_width) solid var(--color_accent);
   outline-offset: -1px;
 }

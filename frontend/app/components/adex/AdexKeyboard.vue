@@ -553,7 +553,7 @@ watch(pulseId, () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+  background: rgba(var(--accent-rgb), 0.6);
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.08s ease-out;
@@ -572,7 +572,7 @@ watch(pulseId, () => {
 
 /* Modifier active state (stays lit) */
 .kb-key.modifier-active {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.35);
+  background: rgba(var(--accent-rgb), 0.35);
   border-color: var(--color_accent);
 }
 
