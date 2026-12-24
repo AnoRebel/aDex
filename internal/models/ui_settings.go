@@ -57,6 +57,8 @@ type UIDisplaySettings struct {
 	KeyboardLayout   string `json:"keyboardLayout"`
 	TerminalFontSize int    `json:"terminalFontSize"`
 	FontFamily       string `json:"fontFamily"`
+	// Interface font. Empty = follow the active theme.
+	UIFontFamily string `json:"uiFontFamily"`
 	// Layout preset override. Empty = follow the active theme's layout.
 	Layout string `json:"layout"`
 	// Globe rendering style: "classic" (stylised dot grid) or "geo" (country outlines).
@@ -112,6 +114,9 @@ type UIAdvancedSettings struct {
 	HideDotfiles              bool `json:"hideDotfiles"`
 	FsListView                bool `json:"fsListView"`
 	ExperimentalGlobeFeatures bool `json:"experimentalGlobeFeatures"`
+	DisableGPU                bool `json:"disableGpu"`
+	Notifications             bool `json:"notifications"`
+	Frameless                 bool `json:"frameless"`
 }
 
 // DefaultUISettings mirrors getDefaultSettings() in AdexSettingsModal.vue
@@ -175,6 +180,9 @@ func DefaultUISettings() *UISettings {
 			HideDotfiles:              true,
 			FsListView:                false,
 			ExperimentalGlobeFeatures: false,
+			DisableGPU:                false,
+			Notifications:             true,
+			Frameless:                 false,
 		},
 	}
 }
