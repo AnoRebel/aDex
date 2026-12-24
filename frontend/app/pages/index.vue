@@ -551,7 +551,7 @@ const advancedBootSettings = useStorage<{
   advanced?: { nointro?: boolean; forceFullscreen?: boolean; frameless?: boolean; allowWindowedMode?: boolean }
   system?: {
     bootAnimation?: boolean
-    showGrid?: boolean
+    gridBackground?: boolean
     performanceMode?: boolean
     clockFormat?: '12h' | '24h'
   }
@@ -578,7 +578,7 @@ const booting = ref(
 )
 // Settings → System → Show grid background. `solidBackground` is the
 // "no grid" state, so this is the inverse of the setting.
-const solidBg = computed(() => systemSettings.value?.system?.showGrid === false)
+const solidBg = computed(() => systemSettings.value?.system?.gridBackground === false)
 const showSettings = ref(false)
 const showQuitConfirm = ref(false)
 
