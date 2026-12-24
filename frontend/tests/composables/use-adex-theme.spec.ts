@@ -2,7 +2,7 @@
 //
 // Three-layer-evidence test for the V2 theme engine. Covers:
 //   - the index loads + every shipped theme parses
-//   - setTheme applies CSS custom properties + data-layout in <200 ms
+//   - setTheme applies CSS custom properties in <200 ms
 //   - persistence round-trip via localStorage
 //   - the layout-preset escape hatch never reaches the DOM unless declared
 
@@ -61,12 +61,7 @@ describe("useAdexTheme — V2 engine", () => {
     }
   });
 
-  it("setTheme applies CSS variables and data-layout", async () => {
-    // We need .adex-app to exist so applyTheme can set data-layout on it.
-    const shell = document.createElement("div");
-    shell.className = "adex-app";
-    document.body.appendChild(shell);
-
+  it("setTheme applies CSS variables", async () => {
     const engine = useAdexTheme();
     await engine.initialize();
 
@@ -81,18 +76,19 @@ describe("useAdexTheme — V2 engine", () => {
     expect(root.style.getPropertyValue("--color_b").trim()).toBe("55");
     expect(root.style.getPropertyValue("--accent-rgb").trim()).toBe("204, 94, 55");
     expect(root.getAttribute("data-theme")).toBe("blade");
-    expect(shell.getAttribute("data-layout")).toBe("default");
   });
 
-  it("disrupted theme sets data-layout=disrupted on the shell", async () => {
+  it("reports the theme's layout and leaves the shell alone", async () => {
     const shell = document.createElement("div");
     shell.className = "adex-app";
+    shell.setAttribute("data-layout", "notype"); // the user's own choice
     document.body.appendChild(shell);
 
     const engine = useAdexTheme();
     await engine.initialize();
     await engine.setTheme("tron-disrupted");
-    expect(shell.getAttribute("data-layout")).toBe("disrupted");
+    expect(engine.activeLayout.value).toBe("disrupted");
+    expect(shell.getAttribute("data-layout")).toBe("notype");
   });
 
   it("persists the active id and restores on next initialize", async () => {
@@ -130,7 +126,7 @@ describe("useAdexTheme — V2 engine", () => {
     // setTheme deliberately does NOT reject here. Persisted ids outlive the
     // catalogue — settings files, localStorage and older builds can all name
     // a theme that no longer exists — and rethrowing left the interface
-    // completely unstyled, with no colours and no data-layout attribute.
+    // completely unstyled, with with no colours.
     const engine = useAdexTheme();
     await engine.initialize();
 

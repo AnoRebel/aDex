@@ -687,4 +687,5 @@ export const measurePerformance = <T extends (...args: any[]) => any>(
   }) as T
 }
 
-export default performanceManager
+// No default export: Nuxt would auto-import it under the file's name and replace
+// the browser's own `performance` everywhere.

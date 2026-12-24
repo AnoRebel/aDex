@@ -18,7 +18,7 @@
  *   fit()        – refit the terminal to its container
  */
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
-import { useResizeObserver, useTimeoutFn, useDebounceFn, useStorage } from '@vueuse/core'
+import { useEventListener, useResizeObserver, useTimeoutFn, useDebounceFn, useStorage } from '@vueuse/core'
 import { useTerminalStore } from '~/stores/terminal'
 import { useAdexAudio } from '~/composables/useAdexAudio'
 import { pulseKey } from '~/composables/useKeyboardPulse'
@@ -88,6 +88,45 @@ let term: InstanceType<typeof XTerm> | null = null
 let fitAddon: FitAddon | null = null
 let wailsEventCleanup: (() => void) | null = null
 
+/** Terminal colours of the active theme. */
+function readTheme() {
+  const style = getComputedStyle(document.documentElement)
+  // In a see-through window the page backdrop is the only tinted layer, so the
+  // terminal paints none of its own. xterm needs allowTransparency before open().
+  const background = isWindowTranslucent()
+    ? 'rgba(0, 0, 0, 0)'
+    : style.getPropertyValue('--terminal_bg').trim() || '#05080d'
+  const foreground = style.getPropertyValue('--terminal_fg').trim() || '#aacfd1'
+  const cursor = style.getPropertyValue('--terminal_cursor').trim() || foreground
+  const selectionBackground = style.getPropertyValue('--terminal_selection').trim() || 'rgba(170,207,209,0.3)'
+  return {
+    background,
+    foreground,
+    cursor,
+    selectionBackground,
+    black: '#000000',
+    red: '#e06c75',
+    green: '#98c379',
+    yellow: '#d19a66',
+    blue: '#61afef',
+    magenta: '#c678dd',
+    cyan: '#56b6c2',
+    white: '#abb2bf',
+    brightBlack: '#5c6370',
+    brightRed: '#e06c75',
+    brightGreen: '#98c379',
+    brightYellow: '#d19a66',
+    brightBlue: '#61afef',
+    brightMagenta: '#c678dd',
+    brightCyan: '#56b6c2',
+    brightWhite: '#ffffff',
+  }
+}
+
+useEventListener(document, 'theme.changed', () => {
+  if (term) term.options.theme = readTheme()
+})
+
 // ---- Init ----
 function initTerminal() {
   if (!xtermRef.value) {
@@ -95,17 +134,7 @@ function initTerminal() {
     return
   }
 
-  // Read CSS vars for theme colors
-  const style = getComputedStyle(document.documentElement)
-  // In a see-through window the page backdrop is the only tinted layer, so the
-  // terminal paints none of its own. xterm needs allowTransparency before open().
   const translucent = isWindowTranslucent()
-  const bg = translucent
-    ? 'rgba(0, 0, 0, 0)'
-    : style.getPropertyValue('--terminal_bg').trim() || '#05080d'
-  const fg = style.getPropertyValue('--terminal_fg').trim() || '#aacfd1'
-  const cursor = style.getPropertyValue('--terminal_cursor').trim() || fg
-  const selection = style.getPropertyValue('--terminal_selection').trim() || 'rgba(170,207,209,0.3)'
 
   // Font stack with Nerd Font support. The browser tries each name in
   // order — if a glyph (e.g. shell-prompt powerline arrows, dev icons)
@@ -113,7 +142,7 @@ function initTerminal() {
   // Most modern dev setups have at least one of these installed; if
   // none are, xterm falls back to the OS monospace and Nerd glyphs
   // render as boxes — but the prompt text itself stays readable.
-  const userFont = style.getPropertyValue('--terminal_font').trim()
+  const userFont = getComputedStyle(document.documentElement).getPropertyValue('--terminal_font').trim()
   // Append Nerd Font fallbacks AFTER the user's choice so prompt
   // glyphs still resolve even when the user picked a non-NF primary.
   const fontFamily = userFont
@@ -131,28 +160,7 @@ function initTerminal() {
     scrollback: 1500,
     allowProposedApi: true,
     allowTransparency: translucent,
-    theme: {
-      background: bg,
-      foreground: fg,
-      cursor,
-      selection,
-      black: '#000000',
-      red: '#e06c75',
-      green: '#98c379',
-      yellow: '#d19a66',
-      blue: '#61afef',
-      magenta: '#c678dd',
-      cyan: '#56b6c2',
-      white: '#abb2bf',
-      brightBlack: '#5c6370',
-      brightRed: '#e06c75',
-      brightGreen: '#98c379',
-      brightYellow: '#d19a66',
-      brightBlue: '#61afef',
-      brightMagenta: '#c678dd',
-      brightCyan: '#56b6c2',
-      brightWhite: '#ffffff',
-    },
+    theme: readTheme(),
   })
 
   fitAddon = new FitAddon()
@@ -218,12 +226,8 @@ function initTerminal() {
 
   // Send user input to backend.
   //
-  // Diagnostic log: if you type and nothing echoes, check DevTools
-  // console for `[term.onData]` lines. Their presence proves xterm
-  // has focus and the keystroke reached it; their ABSENCE means
-  // focus is elsewhere (the AdexKeyboard buttons, the file manager,
-  // or the topbar — anything that isn't a contenteditable / textarea
-  // / xterm helper-textarea).
+  // Never log `data`: it is what the user types, passwords included.
+  //
   // Typewriter feedback. Fire the `keyboard` cue on every keystroke
   // (data event from xterm) so the user gets the same tactile audio
   // feedback as a hardware terminal. The cue itself is rate-limited
@@ -236,8 +240,6 @@ function initTerminal() {
   // string emits one cue, not 200.
   const audio = useAdexAudio()
   term.onData((data: string) => {
-    // eslint-disable-next-line no-console
-    console.debug('[term.onData]', JSON.stringify(data), 'session', props.sessionId)
     if (data.length > 0) {
       // 'keypress' is the new short mechanical-keyboard click — shorter
       // and crisper than the legacy 'keyboard' cue (which had a longer
@@ -505,6 +507,6 @@ onBeforeUnmount(() => {
 }
 
 .xterm-container :deep(.xterm-viewport::-webkit-scrollbar-thumb) {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 }
 </style>

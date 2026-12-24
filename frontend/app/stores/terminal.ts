@@ -348,6 +348,8 @@ export const useTerminalStore = defineStore('terminal', () => {
     try {
       // Resize terminal using Wails bindings
       await ResizeTerminal(targetSessionId, columns, rows)
+      const session = sessions.value.get(targetSessionId)
+      if (session) Object.assign(session, { columns, rows })
       return true
 
     } catch (error) {

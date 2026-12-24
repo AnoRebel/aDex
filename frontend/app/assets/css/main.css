@@ -32,9 +32,9 @@
   --color_b: 209;
 
   /* Derived solid colors */
-  --color_accent: rgb(var(--color_r), var(--color_g), var(--color_b));
-  --color_accent_dimmed: rgba(var(--color_r), var(--color_g), var(--color_b), 0.5);
-  --color_accent_glow: rgba(var(--color_r), var(--color_g), var(--color_b), 0.15);
+  --color_accent: var(--accent);
+  --color_accent_dimmed: rgba(var(--accent-rgb), 0.5);
+  --color_accent_glow: rgba(var(--accent-rgb), 0.15);
 
   /* Background colors */
   --color_black: #000000;
@@ -48,14 +48,14 @@
   /* Terminal defaults */
   --terminal_font: 'Fira Code', monospace;
   --terminal_bg: #05080d;
-  --terminal_fg: rgb(var(--color_r), var(--color_g), var(--color_b));
-  --terminal_cursor: rgb(var(--color_r), var(--color_g), var(--color_b));
-  --terminal_selection: rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
+  --terminal_fg: var(--accent);
+  --terminal_cursor: var(--accent);
+  --terminal_selection: rgba(var(--accent-rgb), 0.3);
 
   /* UI measurements */
   --section_title_height: 2.2vh;
   --border_width: 0.092vh;
-  --border_color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.5);
+  --border_color: rgba(var(--accent-rgb), 0.5);
   --module_padding: 0.645vh;
   --column_width: 17vw;
 
@@ -130,15 +130,15 @@ html, body {
       0deg,
       transparent,
       transparent calc(2.04vh - var(--border_width)),
-      rgba(var(--color_r), var(--color_g), var(--color_b), 0.03) calc(2.04vh - var(--border_width)),
-      rgba(var(--color_r), var(--color_g), var(--color_b), 0.03) 2.04vh
+      rgba(var(--accent-rgb), 0.03) calc(2.04vh - var(--border_width)),
+      rgba(var(--accent-rgb), 0.03) 2.04vh
     ),
     repeating-linear-gradient(
       90deg,
       transparent,
       transparent calc(2.04vh - var(--border_width)),
-      rgba(var(--color_r), var(--color_g), var(--color_b), 0.03) calc(2.04vh - var(--border_width)),
-      rgba(var(--color_r), var(--color_g), var(--color_b), 0.03) 2.04vh
+      rgba(var(--accent-rgb), 0.03) calc(2.04vh - var(--border_width)),
+      rgba(var(--accent-rgb), 0.03) 2.04vh
     );
   background-color: var(--color_black);
   pointer-events: none;
@@ -185,7 +185,7 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   background: rgba(0, 0, 0, 0.4);
-  color: rgb(var(--color_r), var(--color_g), var(--color_b));
+  color: var(--accent);
   border-bottom: var(--border_width) solid var(--border_color);
   flex-shrink: 0;
   overflow: hidden;
@@ -205,7 +205,7 @@ html, body {
   /* Solid accent foreground (was 0.7-alpha which faded into the
    * accent-tinted topbar background on dark themes — that's why the
    * label TEXT looked missing while section borders still rendered). */
-  color: rgb(var(--color_r), var(--color_g), var(--color_b));
+  color: var(--accent);
   border-right: var(--border_width) solid var(--border_color);
   transition: background-color 0.2s, color 0.2s;
   white-space: nowrap;
@@ -227,8 +227,8 @@ html, body {
 /* Hover lifts the section to full accent foreground — ensures the
  * label stays legible even when bg gets the 10% accent tint. */
 .adex-topbar .topbar-section:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
-  color: rgb(var(--color_r), var(--color_g), var(--color_b));
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
 }
 
 .adex-topbar .topbar-section.active {
@@ -236,7 +236,7 @@ html, body {
    * bg + accent-colored text was nearly invisible because the rgb
    * values matched. Use the page's --color_black as foreground over a
    * solid accent background so the active label POPS. */
-  background: rgb(var(--color_r), var(--color_g), var(--color_b));
+  background: var(--accent);
   color: var(--color_black, #05080d);
   font-weight: 600;
 }
@@ -255,7 +255,7 @@ html, body {
   /* Same hover rule as regular sections — full accent foreground on a
    * tinted background. Was previously `color: var(--color_accent)`
    * which collided with the active rule's bg color. */
-  color: rgb(var(--color_r), var(--color_g), var(--color_b));
+  color: var(--accent);
   outline: none;
 }
 
@@ -285,7 +285,7 @@ html, body {
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
-  color: rgb(var(--color_r), var(--color_g), var(--color_b));
+  color: var(--accent);
   width: 12ch;
   padding: 0;
 }
@@ -439,7 +439,7 @@ html, body {
   display: flex;
   align-items: stretch;
   height: 3vh;
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
   border-bottom: var(--border_width) solid var(--border_color);
   flex-shrink: 0;
   overflow: hidden;
@@ -459,7 +459,7 @@ html, body {
   transform: skewX(-35deg);
   white-space: nowrap;
   position: relative;
-  color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.5);
+  color: rgba(var(--accent-rgb), 0.5);
 }
 
 .shell-tab > span {
@@ -467,12 +467,12 @@ html, body {
 }
 
 .shell-tab:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   color: var(--color_accent);
 }
 
 .shell-tab.active {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
   color: var(--color_accent);
   transform: skewX(-35deg) scaleY(1.2);
 }
@@ -503,7 +503,7 @@ html, body {
   padding: 0 1vw;
   font-size: 1vh;
   border-top: var(--border_width) solid var(--border_color);
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.03);
+  background: rgba(var(--accent-rgb), 0.03);
   flex-shrink: 0;
 }
 
@@ -565,12 +565,12 @@ html, body {
 
 .fs-item:hover {
   border-color: var(--border_color);
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
 }
 
 .fs-item.active {
   border-color: var(--color_accent);
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   animation: blink 0.5s ease-in-out;
 }
 
@@ -602,12 +602,12 @@ html, body {
   padding: 0.3vh 0.5vw;
   font-size: 1.1vh;
   cursor: pointer;
-  border-bottom: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  border-bottom: var(--border_width) solid rgba(var(--accent-rgb), 0.05);
   transition: all 0.15s;
 }
 
 .fs-list-item:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
 }
 
 .fs-list-item .list-name { flex: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -692,12 +692,12 @@ html, body {
 }
 
 .kb-key:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 .kb-key.active,
 .kb-key.pressed {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+  background: rgba(var(--accent-rgb), 0.6);
   color: var(--color_black);
 }
 
@@ -804,6 +804,17 @@ html, body {
 }
 
 /* RAM Watcher Module */
+.mod-ram .section-title .title-left {
+  flex: 0 0 auto;
+}
+.mod-ram .section-title .title-right {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mod-ram {
   font-size: 1.1vh;
 }
@@ -832,11 +843,11 @@ html, body {
 }
 
 .mod-ram .ram-cell.available {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 .mod-ram .ram-cell.free {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
 }
 
 .mod-ram .swap-bar {
@@ -892,7 +903,7 @@ html, body {
 }
 
 .mod-toplist .toplist-row:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
 }
 
 .mod-toplist .col-pid { width: 3vw; text-align: right; }
@@ -1024,12 +1035,12 @@ html, body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.4);
+  background: rgba(var(--accent-rgb), 0.4);
 }
 
 /* Selection */
 ::selection {
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
+  background: rgba(var(--accent-rgb), 0.3);
   color: var(--color_accent);
 }
 
@@ -1053,7 +1064,8 @@ html, body {
   :root {
     --column_width: 20vw;
   }
-  .adex-keyboard {
+  /* Too narrow for both. "fulltype" has no file manager to show instead. */
+  .adex-app:not([data-layout="fulltype"]) .adex-bottom:has(> .adex-filesystem) > .adex-keyboard {
     display: none;
   }
   .adex-filesystem {
@@ -1230,25 +1242,8 @@ input[type='number']::-webkit-inner-spin-button {
   width: 100%;
 }
 
-/* Wrapper used where a region toggle needs a real element to receive
-   v-show's inline style — ErrorBoundary renders a bare slot, which has no
-   single root for the directive to act on. Must not affect layout. */
-.region-wrap {
-  /* NOT display:contents — v-show toggles `display:none`, which a contents
-     box would ignore. It must be a real element, but it also must not break
-     the column's flex chain: as a plain block with `flex: 0 1 auto` it could
-     not grow, so the panels inside it could not either and the right column
-     left ~23% of its height unused.
-     Mirror the child's own flex behaviour instead of imposing its own. */
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-}
-
-/* A wrapper around a non-growing panel must not grow either, or it steals
-   space from the panels that should. */
-.region-wrap:has(> .mod-netstat) {
-  flex: 0 1 auto;
+/* The only panel left in the bottom band takes all of it. */
+.adex-bottom > .adex-filesystem:only-child {
+  flex: 1 1 100%;
+  border-right: none;
 }

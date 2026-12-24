@@ -139,10 +139,8 @@ function applyTheme(theme: AdexTheme): void {
   root.style.setProperty("--globe-pin", theme.globe.pin);
   root.style.setProperty("--globe-satellite", theme.globe.satellite);
 
-  // Layout preset is applied to the .adex-app element rather than :root so
-  // that the boot screen (which is outside .adex-app) doesn't shift.
-  const shell = document.querySelector<HTMLElement>(".adex-app");
-  if (shell) shell.setAttribute("data-layout", theme.layout);
+  // The layout is not applied here: pages/index.vue owns it, because the user's
+  // own choice comes before the theme's.
   root.setAttribute("data-theme", theme.id);
 
   document.dispatchEvent(

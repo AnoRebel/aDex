@@ -620,3 +620,14 @@ describe('Index Page Layout', () => {
     })
   })
 })
+
+describe('auto-imported helpers', () => {
+  it('do not replace browser globals', async () => {
+    const files = import.meta.glob('../../app/{utils,composables}/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+    const shadowing = Object.entries(files)
+      .filter(([path, source]) => path.split('/').pop()!.replace('.ts', '') in globalThis && /^export default/m.test(source))
+      .map(([path]) => path)
+    expect(Object.keys(files).length).toBeGreaterThan(20)
+    expect(shadowing).toEqual([])
+  })
+})

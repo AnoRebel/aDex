@@ -36,7 +36,7 @@ via the `data-layout` attribute on `.adex-app`.
 | Preset        | Description |
 |---------------|-------------|
 | `default`     | Classic eDEX — left mods column, center terminal + tabs, file manager bottom-left, on-screen keyboard bottom-right, right mods column. |
-| `disrupted`   | Asymmetric grid — narrower left column, wider right column, terminal between them. |
+| `disrupted`   | Both information columns on the left, terminal on the right, as in eDEX-UI. |
 | `typeleft`    | File manager and keyboard swap sides in the bottom row. |
 | `fulltype`    | Full-**width on-screen keyboard**, file manager hidden. (Not a fullscreen terminal — see `terminal-focus`.) |
 | `notype`      | On-screen keyboard hidden; the file manager takes the whole bottom row. |
@@ -102,3 +102,9 @@ tron-disrupted, tron-fulltype, tron-notype, tron-typeleft`
 The `-notype`, `-disrupted`, `-fulltype`, `-colorfilter`, `-typeleft`
 suffixed variants are the same palette pre-paired with that layout
 preset (so picking them sets both at once).
+
+## Contrast
+
+`tests/unit/theme-contrast.spec.ts` checks the main text of every theme against
+WCAG AA (4.5:1). A new theme has to pass. The few older themes that fall short
+are listed there with the ratio they must not drop below.

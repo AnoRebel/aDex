@@ -173,6 +173,9 @@
 
       <!-- CENTER: MAIN SHELL -->
       <section v-show="regions.terminal" class="adex-center">
+        <div v-for="id in centrePanels.before" :key="'centre-' + id" class="centre-panel">
+          <ErrorBoundary :label="moduleLabel(id)"><component :is="panelComponent(id)" /></ErrorBoundary>
+        </div>
         <div class="main-shell">
           <!-- Tab strip inside the shell -->
           <div class="shell-tabs">
@@ -246,6 +249,9 @@
             <span>{{ shellStatusRight }}</span>
           </div>
         </div>
+        <div v-for="id in centrePanels.after" :key="'centre-' + id" class="centre-panel">
+          <ErrorBoundary :label="moduleLabel(id)"><component :is="panelComponent(id)" /></ErrorBoundary>
+        </div>
       </section>
 
       <!-- RIGHT COLUMN -->
@@ -275,13 +281,11 @@
     </div>
 
     <!-- BOTTOM SECTION: FILESYSTEM + KEYBOARD -->
-    <div v-show="regions.bottom" class="adex-bottom">
-      <AdexFilesystem @navigate="onFsNavigate" @open="onFsOpen" />
-      <!-- AdexKeyboard sends keystrokes directly via terminalStore.sendInput;
-           a stale `@key="onVirtualKey"` listener was removed because the
-           component never emits `key`. The @key prop dropped here on
-           purpose to avoid implying a double-injection contract. -->
-      <ErrorBoundary :label="t('app.panels.keyboard')"><AdexKeyboard /></ErrorBoundary>
+    <div v-show="regions.bottom && bottomPanels.length > 0" class="adex-bottom">
+      <ErrorBoundary v-for="id in bottomPanels" :key="'bottom-' + id" :label="moduleLabel(id)">
+        <AdexFilesystem v-if="id === 'filesystem'" @navigate="onFsNavigate" @open="onFsOpen" />
+        <component :is="panelComponent(id)" v-else />
+      </ErrorBoundary>
     </div>
 
     <!-- Session lock. Mounted at page level so it covers the whole shell,
@@ -617,11 +621,11 @@ const layoutSettings = useStorage<{ display?: { layout?: string } }>(
   'adex-settings', {},
 )
 
+const themeEngine = useAdexTheme()
 const activeLayout = computed<string>(() => {
   const userPick = (layoutSettings.value?.display?.layout ?? '').trim()
   if (userPick) return userPick
-  const theme = themeStore as { activeLayout?: string; currentTheme?: { layout?: string } | null }
-  return theme.activeLayout ?? theme.currentTheme?.layout ?? 'default'
+  return themeEngine.activeLayout.value
 })
 
 /* Custom layouts ---------------------------------------------------------
@@ -676,6 +680,17 @@ function customPanelsFor(region: 'left' | 'centre' | 'right' | 'bottom'): string
   if (!layout) return null
   return layout.regions[region] ?? []
 }
+
+/** The bottom band: the custom layout's list, or what Settings → Modules shows. */
+const bottomPanels = computed(() => customPanelsFor('bottom') ?? modulesEngine.visibleIn('bottom'))
+
+/** Panels a custom layout stacks above and below the terminal, which is always
+ *  there: without one there would be no way to work or to undo the layout. */
+const centrePanels = computed(() => {
+  const listed = customPanelsFor('centre') ?? []
+  const at = listed.indexOf('terminal')
+  return { before: listed.slice(0, Math.max(at, 0)), after: listed.slice(at + 1) }
+})
 
 function onBootComplete() {
   booting.value = false
@@ -1443,97 +1458,61 @@ onUnmounted(() => {
   gap: 0.3vh;
 }
 
-/* Layout strategy for the side columns:
+/* How a side column shares its height:
  *
- *   - Small "glance" mods (clock, sysinfo, hardware, cpu, ram) take
- *     their natural content size — they don't grow OR shrink. With
- *     `flex: 0 0 auto` their inherent vh-based heights stay stable
- *     when the column resizes.
- *   - Big interactive mods (Toplist on left, Globe + Traffic on right)
- *     ARE the column's elastic content — they own all remaining space
- *     so the panel has room for many rows / a tall canvas.
+ *   - Glance panels keep their natural height, so nothing in them is cut off.
+ *   - Processes, the globe and Traffic share what is left and shrink or scroll
+ *     inside themselves.
  *
- * Without this, every mod was `flex: 1 1 0` and the small mods stole
- * height proportionally, leaving Toplist with ~16px of usable area. */
+ * Panels are direct children on the left and sit inside a .region-wrap on the
+ * right, which gives v-show a real element. */
 .mod-column > * {
-  /* `flex: 0 0 auto` meant the small mods could not shrink at all, so with
-     every panel enabled their natural heights exceed the column and the last
-     one (Processes) is pushed out of sight. Allow shrinking: they keep their
-     natural size while there is room and compress only when there is not. */
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-/* The tall mods still claim the leftover space, but their floors are now a
-   fraction of the column too, so a fixed vh cannot exceed what is available
-   on a short window. */
-/* Text-only panels must never be compressed: they have no canvas to scale
-   down, so `flex-shrink` just hides their last rows behind the panel's
-   `overflow: hidden` — SYSTEM INFO lost its RAM line and HARDWARE INSPECTOR
-   its CHASSIS line exactly this way. Pin them to their content height and
-   let the panels that CAN scale (the charts and the process list) absorb
-   the pressure instead.
-
-   The left column renders panels as DIRECT children (no .region-wrap), so
-   `.mod-column > *` applies to the panel itself and this override needs the
-   same shape to beat it. */
-.mod-column > :deep(.mod-sysinfo),
-.mod-column > :deep(.mod-hardware),
-.mod-column > :deep(.mod-clock-panel) {
-  flex: 0 0 auto;
-}
-
-.mod-column :deep(.mod-toplist) { flex: 1 1 auto; min-height: min(22vh, 30%); }
-.mod-column :deep(.mod-traffic) { flex: 1 1 auto; min-height: min(16vh, 25%); }
-/* The globe's wrapper grows to claim the column's leftover height, so the
-   panel inside must grow with it — left at `flex: 0 1 auto` the panel kept
-   its natural height and the surplus showed up as a dead gap between the
-   world view and the traffic chart. `1 1 auto` makes the panel fill the
-   wrapper it was already given. */
-.mod-column :deep(.mod-globe) { flex: 1 1 auto; min-height: min(14vh, 22%); }
-
-/* The countries globe sizes itself: a square canvas plus four readout rows.
-   Imposing a vh cap here fought that intrinsic height and clipped whichever
-   of the two lost, so let the panel take the height its content needs. */
-.mod-column :deep(.mod-geo-globe) {
-  flex: 0 0 auto;
-}
-
-/* Region wrappers (added so v-show has a real element to act on) sit between
-   the column and its panels. The `.mod-column > *` rule above gives them
-   `flex: 0 1 auto`, which stopped the panel INSIDE from growing — the right
-   column left ~23% of its height unused and the traffic graph looked squashed.
-   These must be declared here, in the scoped block: a plain `.region-wrap`
-   rule in main.css loses to the data-v attribute selector above. */
-.mod-column > .region-wrap {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-/* A wrapper around a panel that should not grow must not grow either.
-   ErrorBoundary sits between the wrapper and the panel, so match the panel
-   at any depth rather than as a direct child. Without this the countries
-   globe's wrapper stretched while the fixed-height panel inside it did not,
-   leaving a large empty gap above the traffic chart. */
-.mod-column > .region-wrap:has(> .mod-netstat) {
+.mod-column > :deep(.mod-toplist),
+.mod-column > :deep(.mod-traffic),
+.mod-column > :deep(.mod-globe),
+.mod-column > :deep(.mod-geo-globe),
+.mod-column > :deep(.adex-filesystem) { flex: 1 1 0; }
+/* The CPU graphs give way first, so that about five processes show. */
+.mod-column > :deep(.mod-cpu) { flex: 0 100 auto; min-height: 9vh; }
+.mod-column > :deep(.mod-toplist) { flex: 1 1 calc(7.5vh + 80px); min-height: calc(7.5vh + 32px); }
+.mod-column > .region-wrap:has(:deep(.mod-toplist), :deep(.mod-traffic), :deep(.adex-filesystem)) { flex: 1 1 0; }
+.mod-column > .region-wrap:has(:deep(.mod-globe), :deep(.mod-geo-globe)) { flex: 1.5 1 0; }
+.mod-column > .region-wrap > * { flex: 1 1 auto; min-height: 0; }
+
+/* The file manager is as wide as wherever a custom layout puts it. */
+.mod-column :deep(.adex-filesystem),
+.centre-panel :deep(.adex-filesystem) { width: 100%; border-right: none; }
+
+.centre-panel {
   flex: 0 1 auto;
+  max-height: 35%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-/* The countries globe has a fixed intrinsic height (a square canvas plus
-   four readout rows), so its wrapper must not stretch — the extra height
-   would just be an empty gap above the traffic chart.
+/* These have no height of their own to ask for. */
+.centre-panel:has(:deep(.mod-toplist), :deep(.mod-traffic), :deep(.mod-globe), :deep(.mod-geo-globe), :deep(.adex-filesystem)) {
+  flex: 0 0 28%;
+}
+.centre-panel > :deep(*) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
-   This has to live in the SCOPED block, immediately after the
-   `.mod-column > .region-wrap` rule it overrides: that rule carries the
-   page's data-v attribute (specificity 0,3,1), so the same rule written
-   unscoped in main.css loses the cascade and does nothing. `:deep()` is
-   what lets :has() match .mod-geo-globe, which carries the child
-   component's scope id rather than this page's. */
-.mod-column > .region-wrap:has(:deep(.mod-geo-globe)) {
-  flex: 0 0 auto;
+/* Information panels a custom layout puts in the bottom band share its width. */
+.adex-bottom > :deep(.mod-panel) {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Mod inner contents must respect their parent's height so the canvas

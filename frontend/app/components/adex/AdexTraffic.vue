@@ -337,15 +337,13 @@ useIntervalFn(poll, trafficIntervalMs, { immediate: true, immediateCallback: tru
 }
 
 .traffic-chart {
-  /* Mix grow + a fixed pixel min-height. Pure flex: 1 1 0 collapsed
-   * the canvas to 1px on tight columns — graphs invisible despite the
-   * data being live. min-height: 50px guarantees a renderable area. */
+  /* The floor keeps the graph visible in a short column. */
   flex: 1 1 0;
-  min-height: 50px;
+  min-height: 2vh;
   position: relative;
   overflow: hidden;
-  border: var(--border_width) solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
-  background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.02);
+  border: var(--border_width) solid rgba(var(--accent-rgb), 0.1);
+  background: rgba(var(--accent-rgb), 0.02);
 }
 
 .traffic-canvas {
