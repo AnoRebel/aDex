@@ -17,7 +17,7 @@
  *   focus()      – focus the xterm element
  *   fit()        – refit the terminal to its container
  */
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useResizeObserver, useTimeoutFn, useDebounceFn, useStorage } from '@vueuse/core'
 import { useTerminalStore } from '~/stores/terminal'
 import { useAdexAudio } from '~/composables/useAdexAudio'
@@ -55,7 +55,8 @@ const NERD_FONT_FALLBACK = [
 /** Settings → Advanced → WebGL terminal renderer. Off by default: the Mesa
  *  driver has been observed aborting the whole webview process from this path
  *  (SIGABRT inside libgallium). */
-const useWebglRenderer = useStorage<boolean>('adex.terminal.webgl', false)
+const storedSettings = useStorage<{ advanced?: { terminalWebgl?: boolean } }>('adex-settings', {})
+const useWebglRenderer = computed(() => storedSettings.value?.advanced?.terminalWebgl === true)
 // NOTE: We deliberately don't import @xterm/addon-canvas here.
 //   1. The package only ships CJS (no `module` field), and Vite's
 //      named-import-from-CJS interop fails for the UMD self-assigning

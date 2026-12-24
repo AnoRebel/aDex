@@ -643,15 +643,9 @@
       "listView": "文件管理器：列表视图",
       "listViewAria": "文件管理器列表视图",
       "listViewHint": "开启时文件管理器以带元数据的纵向列表显示；关闭（默认）则保持图标网格。",
-      "globe": "地球实验功能",
-      "globeAria": "地球实验功能",
-      "globeHint": "在地球面板上叠加连接轨迹线和卫星轨道。尚不完善。",
-      "experimental": "实验功能",
-      "experimentalAria": "实验功能",
-      "webgl": "WebGL 渲染器",
-      "webglAria": "WebGL 渲染器",
-      "debug": "调试模式",
-      "debugAria": "调试模式",
+      "webgl": "终端 WebGL 渲染器",
+      "webglAria": "终端 WebGL 渲染器",
+      "webglHint": "大量文本滚动时更快。对保存后打开的终端生效。某些显卡驱动会因此崩溃，如果 aDex 自行关闭，请将其关闭。",
       "scrollback": "终端回滚行数（{lines} 行）"
     },
     "updates": {

@@ -81,3 +81,21 @@ func TestLoadAdvancedSettings_FallsBackToDefaults(t *testing.T) {
 		t.Errorf("damaged file: got %+v", got)
 	}
 }
+
+// Files saved before the switch did anything all say webglRenderer: true.
+// That must not turn on a renderer that crashes some GPU drivers.
+func TestSave_OldWebglSettingDoesNotEnableIt(t *testing.T) {
+	store := newTestStore(t)
+	if err := store.Save(`{"advanced":{"webglRenderer":true}}`); err != nil {
+		t.Fatal(err)
+	}
+	if store.Get().Advanced.TerminalWebgl {
+		t.Error("terminal WebGL was enabled by the old setting")
+	}
+	if err := store.Save(`{"advanced":{"terminalWebgl":true}}`); err != nil {
+		t.Fatal(err)
+	}
+	if !store.Get().Advanced.TerminalWebgl {
+		t.Error("terminalWebgl was not saved")
+	}
+}

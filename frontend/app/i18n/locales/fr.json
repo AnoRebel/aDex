@@ -649,15 +649,9 @@
       "listView": "Gestionnaire de fichiers : vue en liste",
       "listViewAria": "Vue en liste du gestionnaire de fichiers",
       "listViewHint": "ACTIVÉ affiche le gestionnaire de fichiers en liste verticale avec métadonnées ; DÉSACTIVÉ (par défaut) conserve la grille d'icônes.",
-      "globe": "Fonctions expérimentales du globe",
-      "globeAria": "Fonctions expérimentales du globe",
-      "globeHint": "Tracés de connexion et trajectoires de satellites sur le panneau Globe. Encore expérimental.",
-      "experimental": "Fonctions expérimentales",
-      "experimentalAria": "Fonctions expérimentales",
-      "webgl": "Rendu WebGL",
-      "webglAria": "Rendu WebGL",
-      "debug": "Mode débogage",
-      "debugAria": "Mode débogage",
+      "webgl": "Rendu WebGL du terminal",
+      "webglAria": "Rendu WebGL du terminal",
+      "webglHint": "Plus rapide quand beaucoup de texte défile. S'applique aux terminaux ouverts après l'enregistrement. Certains pilotes graphiques plantent avec ce rendu ; désactivez-le si aDex se ferme tout seul.",
       "scrollback": "Historique du terminal ({lines} lignes)"
     },
     "updates": {

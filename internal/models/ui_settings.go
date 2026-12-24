@@ -104,19 +104,18 @@ type UINetworkSettings struct {
 
 // UIAdvancedSettings ← SettingsData.advanced
 type UIAdvancedSettings struct {
-	AllowWindowedMode         bool `json:"allowWindowedMode"`
-	ExperimentalFeatures      bool `json:"experimentalFeatures"`
-	WebglRenderer             bool `json:"webglRenderer"`
-	DebugMode                 bool `json:"debugMode"`
-	Scrollback                int  `json:"scrollback"`
-	Nointro                   bool `json:"nointro"`
-	ForceFullscreen           bool `json:"forceFullscreen"`
-	HideDotfiles              bool `json:"hideDotfiles"`
-	FsListView                bool `json:"fsListView"`
-	ExperimentalGlobeFeatures bool `json:"experimentalGlobeFeatures"`
-	DisableGPU                bool `json:"disableGpu"`
-	Notifications             bool `json:"notifications"`
-	Frameless                 bool `json:"frameless"`
+	AllowWindowedMode bool `json:"allowWindowedMode"`
+	// TerminalWebgl draws the terminal with WebGL. Off by default: some GPU
+	// drivers crash the renderer.
+	TerminalWebgl   bool `json:"terminalWebgl"`
+	Scrollback      int  `json:"scrollback"`
+	Nointro         bool `json:"nointro"`
+	ForceFullscreen bool `json:"forceFullscreen"`
+	HideDotfiles    bool `json:"hideDotfiles"`
+	FsListView      bool `json:"fsListView"`
+	DisableGPU      bool `json:"disableGpu"`
+	Notifications   bool `json:"notifications"`
+	Frameless       bool `json:"frameless"`
 	// Translucent opens a see-through window. Read once, at window creation.
 	Translucent bool `json:"translucent"`
 	// WindowOpacity is the background's opacity in percent when Translucent.
@@ -176,22 +175,19 @@ func DefaultUISettings() *UISettings {
 			GeoipEndpoint:     "",
 		},
 		Advanced: UIAdvancedSettings{
-			AllowWindowedMode:         false,
-			ExperimentalFeatures:      false,
-			WebglRenderer:             true,
-			DebugMode:                 false,
-			Scrollback:                5000,
-			Nointro:                   false,
-			ForceFullscreen:           false,
-			HideDotfiles:              true,
-			FsListView:                false,
-			ExperimentalGlobeFeatures: false,
-			DisableGPU:                false,
-			Notifications:             true,
-			Frameless:                 false,
-			Translucent:               false,
-			WindowOpacity:             85,
-			WindowBlur:                true,
+			AllowWindowedMode: false,
+			TerminalWebgl:     false,
+			Scrollback:        5000,
+			Nointro:           false,
+			ForceFullscreen:   false,
+			HideDotfiles:      true,
+			FsListView:        false,
+			DisableGPU:        false,
+			Notifications:     true,
+			Frameless:         false,
+			Translucent:       false,
+			WindowOpacity:     85,
+			WindowBlur:        true,
 		},
 	}
 }

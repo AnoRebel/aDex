@@ -649,15 +649,9 @@
       "listView": "Gestor de archivos: vista de lista",
       "listViewAria": "Vista de lista del gestor de archivos",
       "listViewHint": "ACTIVADO muestra el gestor de archivos como una lista vertical con metadatos; DESACTIVADO (predeterminado) mantiene la cuadrícula de iconos.",
-      "globe": "Funciones experimentales del globo",
-      "globeAria": "Funciones experimentales del globo",
-      "globeHint": "Líneas de traza de conexiones y trayectorias de satélites en el panel del globo. Aún en pruebas.",
-      "experimental": "Funciones experimentales",
-      "experimentalAria": "Funciones experimentales",
-      "webgl": "Renderizador WebGL",
-      "webglAria": "Renderizador WebGL",
-      "debug": "Modo depuración",
-      "debugAria": "Modo depuración",
+      "webgl": "Renderizador WebGL del terminal",
+      "webglAria": "Renderizador WebGL del terminal",
+      "webglHint": "Más rápido cuando se desplaza mucho texto. Se aplica a los terminales que abras después de guardar. Algunos controladores gráficos fallan con él; desactívalo si aDex se cierra solo.",
       "scrollback": "Historial del terminal ({lines} líneas)"
     },
     "updates": {

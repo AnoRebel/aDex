@@ -928,48 +928,17 @@
               </p>
 
               <div class="settings-field settings-field-toggle">
-                <label class="settings-label">{{ t('settings.advanced.globe') }}</label>
-                <USwitch
-                  v-model="localSettings.advanced.experimentalGlobeFeatures"
-                  size="md"
-                  color="primary"
-                  :aria-label="t('settings.advanced.globeAria')"
-                  @update:model-value="persistCurrentSettings"
-                />
-              </div>
-              <p class="settings-hint">
-                {{ t('settings.advanced.globeHint') }}
-              </p>
-
-              <div class="settings-field settings-field-toggle">
-                <label class="settings-label">{{ t('settings.advanced.experimental') }}</label>
-                <USwitch
-                  v-model="localSettings.advanced.experimentalFeatures"
-                  size="md"
-                  color="primary"
-                  :aria-label="t('settings.advanced.experimentalAria')"
-                />
-              </div>
-
-              <div class="settings-field settings-field-toggle">
                 <label class="settings-label">{{ t('settings.advanced.webgl') }}</label>
                 <USwitch
-                  v-model="localSettings.advanced.webglRenderer"
+                  v-model="localSettings.advanced.terminalWebgl"
                   size="md"
                   color="primary"
                   :aria-label="t('settings.advanced.webglAria')"
                 />
               </div>
-
-              <div class="settings-field settings-field-toggle">
-                <label class="settings-label">{{ t('settings.advanced.debug') }}</label>
-                <USwitch
-                  v-model="localSettings.advanced.debugMode"
-                  size="md"
-                  color="primary"
-                  :aria-label="t('settings.advanced.debugAria')"
-                />
-              </div>
+              <p class="settings-hint">
+                {{ t('settings.advanced.webglHint') }}
+              </p>
 
               <div class="settings-field">
                 <label class="settings-label">{{ t('settings.advanced.scrollback', { lines: localSettings.advanced.scrollback }) }}</label>
@@ -1232,9 +1201,8 @@ interface SettingsData {
   }
   advanced: {
     allowWindowedMode: boolean
-    experimentalFeatures: boolean
-    webglRenderer: boolean
-    debugMode: boolean
+    /** Draw the terminal with WebGL. Off by default: some GPU drivers crash. */
+    terminalWebgl: boolean
     scrollback: number
     /** Skip the boot splash entirely. Read by pages/index.vue on
      *  startup; equivalent to passing `--nointro` to the original
@@ -1259,10 +1227,6 @@ interface SettingsData {
     hideDotfiles: boolean
     /** Render the file manager as a list instead of the grid. */
     fsListView: boolean
-    /** Show experimental controls on the Globe panel (connection
-     *  trace lines, satellite track overlay, etc.). Off by default
-     *  because the visuals are still rough. */
-    experimentalGlobeFeatures: boolean
   }
 }
 
@@ -2033,9 +1997,7 @@ function getDefaultSettings(): SettingsData {
     },
     advanced: {
       allowWindowedMode: false,
-      experimentalFeatures: false,
-      webglRenderer: true,
-      debugMode: false,
+      terminalWebgl: false,
       scrollback: 5000,
       nointro: false,
       forceFullscreen: false,
@@ -2047,7 +2009,6 @@ function getDefaultSettings(): SettingsData {
       windowBlur: true,
       hideDotfiles: true,
       fsListView: false,
-      experimentalGlobeFeatures: false,
     },
   }
 }

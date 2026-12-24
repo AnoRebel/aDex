@@ -649,15 +649,9 @@
       "listView": "File Manager: List View",
       "listViewAria": "File manager list view",
       "listViewHint": "ON renders the file manager as a vertical list with metadata; OFF (default) keeps the grid of icon tiles.",
-      "globe": "Experimental Globe Features",
-      "globeAria": "Experimental globe features",
-      "globeHint": "Connection trace lines and satellite track overlays on the Globe panel. Rough around the edges.",
-      "experimental": "Experimental Features",
-      "experimentalAria": "Experimental features",
-      "webgl": "WebGL Renderer",
-      "webglAria": "WebGL renderer",
-      "debug": "Debug Mode",
-      "debugAria": "Debug mode",
+      "webgl": "Terminal WebGL Renderer",
+      "webglAria": "Terminal WebGL Renderer",
+      "webglHint": "Faster when a lot of text scrolls by. Applies to terminals opened after saving. Some graphics drivers crash with it, so turn it off if aDex closes by itself.",
       "scrollback": "Terminal Scrollback ({lines} lines)"
     },
     "updates": {
