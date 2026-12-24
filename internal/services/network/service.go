@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -602,7 +603,12 @@ func (s *NetworkService) refreshConnections(ctx context.Context) error {
 	if time.Since(s.connectionsAt) < connectionsMaxAge {
 		return nil
 	}
-	stats, err := networkLib.ConnectionsWithoutUidsWithContext(ctx, "tcp")
+	list := networkLib.ConnectionsWithContext
+	if runtime.GOOS == "linux" {
+		// Cheaper, but the library has it only for Linux.
+		list = networkLib.ConnectionsWithoutUidsWithContext
+	}
+	stats, err := list(ctx, "tcp")
 	if err != nil {
 		return fmt.Errorf("failed to list connections: %w", err)
 	}

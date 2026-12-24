@@ -42,9 +42,6 @@ func TestNetwork_GetNetworkMetrics_Populated(t *testing.T) {
 }
 
 func TestNetwork_GetConnections_DoesNotError(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("network path differs on windows")
-	}
 	s := network.NewNetworkService()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
