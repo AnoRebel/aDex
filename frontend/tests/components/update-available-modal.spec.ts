@@ -36,7 +36,7 @@ function render(phase: string, opts?: Parameters<typeof fakeChecker>[1]) {
   checker.current = fakeChecker(phase, opts)
   const w = mount(UpdateAvailableModal, {
     props: { modelValue: true },
-    global: { stubs: { Teleport: true, Transition: false } },
+    global: { stubs: { Teleport: true } },
   })
   const buttons = () => w.findAll('.ua-actions button').map(b => b.text())
   const click = (label: string) => w.findAll('.ua-actions button').find(b => b.text() === label)!.trigger('click')
@@ -61,7 +61,7 @@ describe('UpdateAvailableModal', () => {
     checker.current = fakeChecker('available')
     const w = mount(UpdateAvailableModal, {
       props: { modelValue: true },
-      global: { stubs: { Teleport: true, Transition: false } },
+      global: { stubs: { Teleport: true } },
       attachTo: document.body,
     })
     await flushPromises()
