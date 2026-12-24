@@ -25,7 +25,7 @@ This guide helps diagnose and resolve common issues with aDex.
 **Problem**: `go: command not found` or `node: command not found`
 
 **Solution**:
-1. **Install Go 1.21+**:
+1. **Install Go 1.27+**:
    ```bash
    # macOS
    brew install go

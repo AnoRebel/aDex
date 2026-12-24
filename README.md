@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go">
+  <img src="https://img.shields.io/badge/Go-1.27+-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go">
   <img src="https://img.shields.io/badge/Wails-v3_beta-D32A2D?style=for-the-badge&logo=wails&logoColor=white" alt="Wails">
   <img src="https://img.shields.io/badge/Nuxt-4.x-00DC82?style=for-the-badge&logo=nuxt&logoColor=white" alt="Nuxt">
   <img src="https://img.shields.io/badge/Vue-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white" alt="Vue">
@@ -87,7 +87,7 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 
 ## Technology Stack
 
-- **Backend**: Go 1.25+ with Wails v3 (beta)
+- **Backend**: Go 1.27+ with Wails v3 (beta)
 - **Frontend**: Nuxt v4 + Vue 3 + TypeScript + Pinia
 - **Terminal**: xterm.js v5 with WebGL addon
 - **Monitoring**: gopsutil for cross-platform system metrics
@@ -123,8 +123,8 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 
 ### Prerequisites
 
-- Go 1.25+ (latest stable)
-- Bun 1.1+ or Node.js 20+ LTS
+- Go 1.27+ (latest stable)
+- Bun 1.5+ or Node.js 20+ LTS
 - Wails v3 CLI: `go install github.com/wailsapp/wails/v3/cmd/wails3@latest`
 
   Wails v3 is in beta and ships fixes frequently, so this project tracks the

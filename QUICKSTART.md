@@ -21,7 +21,7 @@ Get up and running with aDex-UI in under 5 minutes!
 
 1. **Prerequisites**:
    ```bash
-   # Install Go 1.21+
+   # Install Go 1.27+
    # Install Bun or Node.js 18+
    # Install Task runner
    go install github.com/go-task/task/v3/cmd/task@latest

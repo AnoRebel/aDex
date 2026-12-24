@@ -51,7 +51,7 @@ aDex/
 
 ### Prerequisites
 
-- **Go 1.21+**: Backend development language
+- **Go 1.27+**: Backend development language
 - **Node.js 18+**: Frontend development runtime
 - **Bun**: Package manager (recommended) or npm/yarn
 - **Task**: Task runner (install via `go install github.com/go-task/task/v3/cmd/task@latest`)

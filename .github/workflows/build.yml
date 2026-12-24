@@ -12,7 +12,7 @@ env:
   # Must be >= the `go` directive in go.mod, or every job dies at the first
   # `go mod tidy` with "go.mod requires go >= 1.26.0 (running go 1.25.x;
   # GOTOOLCHAIN=local)". Bump this when go.mod's minimum moves.
-  GO_VERSION: '1.27.3'
+  GO_VERSION: '1.27.5'
   NODE_VERSION: '26'
   # Keep in lockstep with the wailsapp/wails/v3 version in go.mod and
   # @wailsio/runtime in frontend/package.json.
