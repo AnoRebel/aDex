@@ -834,9 +834,8 @@ the GUI, so these are captured by a human and dropped into
 Layout: `docs/evidence/<feature-id>/<theme-or-variant>.png`
 (e.g. `docs/evidence/theme-engine/tron.png`).
 
-Reference visual targets (the original eDEX-UI look) are noted in the
-agent memory and the four reference screenshots
-(`screenshot_default/disrupted/blade/horizon.png`). When capturing,
+Reference visual targets (the original eDEX-UI look) are the four
+screenshots in [`docs/images/edex-ui/`](images/edex-ui/). When capturing,
 match the corresponding aDex layout to its reference and flag
 divergences for iteration.
 
