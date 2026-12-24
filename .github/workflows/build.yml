@@ -16,7 +16,7 @@ env:
   NODE_VERSION: '26'
   # Keep in lockstep with the wailsapp/wails/v3 version in go.mod and
   # @wailsio/runtime in frontend/package.json.
-  WAILS_VERSION: 'v3.1.0'
+  WAILS_VERSION: 'v3.2.0'
 
 jobs:
   # Build and test on all platforms
