@@ -26,6 +26,8 @@ than exiting silently.
 
 The window is a top bar over three columns.
 
+![The aDex window in the default layout and Tron theme](images/interface.png)
+
 **Top bar** — section labels on the left (PANEL, SYSTEM, TERMINAL) and right
 (PANEL, NETWORK), your shell tabs in the middle, and window controls at the
 far right: settings (gear), fullscreen toggle, and quit.
@@ -62,6 +64,10 @@ keeping its position and name.
 ---
 
 ## Themes and layouts
+
+| Matrix | Blade | Nord |
+|---|---|---|
+| ![Matrix theme](images/theme-matrix.png) | ![Blade theme](images/theme-blade.png) | ![Nord theme](images/theme-nord.png) |
 
 **21 themes** ship with the application, including `tron` (the default),
 `matrix`, `nord`, `apollo`, `blade`, `cyborg`, `interstellar` and `red`.
@@ -133,6 +139,8 @@ the application to pick up changes to the file.
 
 ## Settings
 
+![Settings open on the Theme page](images/settings.png)
+
 Open with the gear icon or **Ctrl+,**. Panels down the left, controls on the
 right, and `RESET DEFAULTS` / `CANCEL` / `SAVE` along the bottom.
 
@@ -189,6 +197,8 @@ shell they started with.
 ---
 
 ### Enlarging a panel
+
+![The enlarged globe, with the space station selected](images/globe.png)
 
 The ⤢ button in a panel's title opens that panel large. Esc, the × button or a
 click outside puts it back. For Processes, it opens the process manager.

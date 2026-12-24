@@ -2,9 +2,9 @@
 
 - OS:           linux 7.2 (Hyprland, Wayland)
 - Theme:        apollo, blade, matrix, nord, tron, tron-disrupted
-- Wails:        v3 (beta)
-- Date:         2026-08-28
-- App SHA:      bc59f03
+- Wails:        v3.2
+- Date:         2026-12-24
+- App SHA:      35c9a1d, with sample network data
 - Verifier:     manual — screenshots of the running app
 
 ## What this proves

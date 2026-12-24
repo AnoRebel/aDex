@@ -4,6 +4,8 @@
   <a href="https://github.com/AnoRebel/aDex/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/AnoRebel/aDex/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white" alt="Build"></a>
   <a href="https://github.com/AnoRebel/aDex/releases/latest"><img src="https://img.shields.io/github/v/release/AnoRebel/aDex?style=for-the-badge&logo=github" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AnoRebel/aDex?style=for-the-badge" alt="License"></a>
+  <a href="https://github.com/AnoRebel/aDex/releases"><img src="https://img.shields.io/github/downloads/AnoRebel/aDex/total?style=for-the-badge&logo=github" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555?style=for-the-badge" alt="Platforms: Linux, Windows, macOS">
 </p>
 
 <p align="center">
@@ -15,6 +17,22 @@
 </p>
 
 A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 4. This project migrates the classic eDEX-UI experience to a modern, high-performance desktop application.
+
+<p align="center">
+  <img src="docs/images/interface.png" alt="aDex in the Tron theme: system panels on the left, the terminal in the middle, network panels and globe on the right, file browser and keyboard below">
+</p>
+
+## Screenshots
+
+| The enlarged globe, with connections and real satellites | Settings |
+|---|---|
+| ![Enlarged globe showing the space station's details](docs/images/globe.png) | ![Settings open on the Theme page](docs/images/settings.png) |
+| **Disrupted layout** | **Nord theme** |
+| ![Both information columns on the left of the terminal](docs/images/layout-disrupted.png) | ![Nord theme](docs/images/theme-nord.png) |
+| **Matrix theme** | **Blade theme** |
+| ![Matrix theme](docs/images/theme-matrix.png) | ![Blade theme](docs/images/theme-blade.png) |
+
+Addresses, location and connections in these pictures are sample data.
 
 ## ✨ Features
 

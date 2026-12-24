@@ -43,6 +43,8 @@ via the `data-layout` attribute on `.adex-app`.
 | `colorfilter` | Monochrome pass over the interface; the terminal keeps its colours so program output stays readable. |
 | `terminal-focus` | Terminal fills the window; side columns, keyboard and file manager hidden. |
 
+![The disrupted layout](images/layout-disrupted.png)
+
 Every panel (left mods, right mods, keyboard, file manager, terminal)
 is a first-class layout slot. New panels MUST add their
 `display:none` / repositioning rules to each preset file, and must
