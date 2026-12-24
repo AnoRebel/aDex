@@ -152,6 +152,7 @@ func (sc *ServiceCoordinator) Initialize(ctx context.Context) error {
 		emitBootStage("error", "config", "UI settings store unavailable", err.Error())
 	} else {
 		sc.uiSettings = uiStore
+		sc.applyDebugMode()
 	}
 	emitBootStage("success", "config", "Service registry ready", "")
 
@@ -1217,7 +1218,28 @@ func (sc *ServiceCoordinator) SaveUISettings(payload string) error {
 		return fmt.Errorf("UI settings store not available")
 	}
 
-	return sc.uiSettings.Save(payload)
+	if err := sc.uiSettings.Save(payload); err != nil {
+		return err
+	}
+	sc.applyDebugMode()
+	return nil
+}
+
+// applyDebugMode starts or stops debug.log to match the saved setting.
+func (sc *ServiceCoordinator) applyDebugMode() {
+	if err := logger.SetDebugLog(debugLogPath(), sc.uiSettings.Get().Advanced.DebugMode); err != nil {
+		logger.GetDefaultLogger().Warn("Debug log unavailable", map[string]interface{}{"error": err.Error()})
+	}
+}
+
+func debugLogPath() string { return filepath.Join(appdir.Config(), "debug.log") }
+
+// GetDebugLogPath tells the interface where debug mode writes.
+func (sc *ServiceCoordinator) GetDebugLogPath() string { return debugLogPath() }
+
+// LogFrontend records an interface console message while debug mode is on.
+func (sc *ServiceCoordinator) LogFrontend(level, message string) {
+	logger.WriteFrontend(level, message)
 }
 
 // GetDefaultFontConfiguration returns the default font configuration
@@ -1281,6 +1303,18 @@ func (sc *ServiceCoordinator) GetNetworkConnections() (interface{}, error) {
 		return nil, err
 	}
 	return connections, nil
+}
+
+// GetConnectionTraces returns the countries this machine has connections to.
+func (sc *ServiceCoordinator) GetConnectionTraces() ([]network.ConnectionTrace, error) {
+	sc.mu.RLock()
+	svc, ctx, started := sc.network, sc.ctx, sc.isStarted
+	sc.mu.RUnlock()
+
+	if !started || svc == nil {
+		return nil, fmt.Errorf("network service not available")
+	}
+	return svc.GetConnectionTraces(ctx)
 }
 
 // GetBandwidthData returns bandwidth data for a specific interface

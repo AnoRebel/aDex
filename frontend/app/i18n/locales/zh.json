@@ -472,7 +472,11 @@
       "useThemeColors": "使用主题颜色",
       "useThemeColorsHint": "开启时，终端配色取自当前主题。关闭后可单独选择配色方案。",
       "scheme": "配色方案",
-      "searchSchemes": "搜索配色方案..."
+      "searchSchemes": "搜索配色方案...",
+      "globeConnections": "连接轨迹",
+      "globeConnectionsHint": "为每个打开的连接画一条通往所在国家的线。国家信息来自 aDex 内置的表，任何地址都不会离开这台电脑。",
+      "globeSatellites": "卫星",
+      "globeSatellitesHint": "环绕地球的装饰性卫星。"
     },
     "keyboard": {
       "title": "键盘",
@@ -646,7 +650,9 @@
       "webgl": "终端 WebGL 渲染器",
       "webglAria": "终端 WebGL 渲染器",
       "webglHint": "大量文本滚动时更快。对保存后打开的终端生效。某些显卡驱动会因此崩溃，如果 aDex 自行关闭，请将其关闭。",
-      "scrollback": "终端回滚行数（{lines} 行）"
+      "scrollback": "终端回滚行数（{lines} 行）",
+      "debugMode": "调试模式",
+      "debugModeHint": "将详细信息写入 {path}，便于报告故障。不会记录您输入的内容或终端显示的内容。"
     },
     "updates": {
       "title": "更新",

@@ -475,7 +475,11 @@
       "useThemeColors": "Use theme colors",
       "useThemeColorsHint": "When ON, the terminal palette derives from the active theme. Turn OFF to pick a separate color scheme.",
       "scheme": "Scheme",
-      "searchSchemes": "Search schemes..."
+      "searchSchemes": "Search schemes...",
+      "globeConnections": "Connection traces",
+      "globeConnectionsHint": "Draws a line to the country of each open connection. Countries come from a table built into aDex, so no address leaves this computer.",
+      "globeSatellites": "Satellites",
+      "globeSatellitesHint": "Decorative satellites circling the globe."
     },
     "keyboard": {
       "title": "KEYBOARD",
@@ -652,7 +656,9 @@
       "webgl": "Terminal WebGL Renderer",
       "webglAria": "Terminal WebGL Renderer",
       "webglHint": "Faster when a lot of text scrolls by. Applies to terminals opened after saving. Some graphics drivers crash with it, so turn it off if aDex closes by itself.",
-      "scrollback": "Terminal Scrollback ({lines} lines)"
+      "scrollback": "Terminal Scrollback ({lines} lines)",
+      "debugMode": "Debug Mode",
+      "debugModeHint": "Writes detailed messages to {path} for fault reports. What you type and what the terminal shows are never recorded."
     },
     "updates": {
       "title": "UPDATES",

@@ -284,6 +284,10 @@ This guide helps diagnose and resolve common issues with aDex.
    - Use default terminal theme
    - Check color scheme settings in preferences
 
+If the terminal starts in the theme's colours and then changes by itself, look for
+a wallpaper tool such as pywal. These send their own colours to every open
+terminal.
+
 ## System Monitoring Issues
 
 ### System Metrics Not Updating
@@ -705,22 +709,14 @@ If you're still experiencing issues:
 
 1. **Check existing issues**: Look through GitHub issues for similar problems
 2. **Search documentation**: Review the full documentation for related information
-3. **Enable debug mode**: Run with debug flags for more detailed output
+3. **Turn on debug mode**: see below
 4. **Create detailed bug report**: Include system information, error logs, and reproduction steps
 5. **Join community discussions**: Ask questions in community forums or Discord
 
 ### Debug Mode
 
-Enable debug mode for detailed logging:
-
-```bash
-# Environment variable
-export ADEX_DEBUG=1
-./aDex
-
-# Or via build flags
-go run -tags debug .
-```
+In a packaged build, turn on Settings → Advanced → **Debug Mode**, repeat the
+problem, and look at `debug.log` beside the settings file.
 
 ### System Information Collection
 

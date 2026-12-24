@@ -56,6 +56,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useStorage, useDocumentVisibility } from '@vueuse/core'
+import { useGlobeOverlay } from '~/composables/useGlobeOverlay'
+import { drawOverlay, toVec, type Vec } from '~/utils/globeOverlay'
 import { useNetworkStore } from '~/stores/network'
 import { useI18n } from '~/composables/useI18n'
 import { GetSelfGeoIP } from '~/lib/wailsjs/coordinator'
@@ -97,15 +99,20 @@ const props = defineProps<{
 // Globe rendering state
 let animationFrame: number | null = null
 let rotationAngle = 0
-const ROTATION_SPEED = 0.002
+let lastFrameAt = 0
+/** Radians per second, and how often to redraw. */
+const ROTATION_SPEED = 0.12
+const FRAME_MS = 1000 / 24
+const { traces, satellites, colours } = useGlobeOverlay()
 
 // Computed — prefer explicit props, fall back to self-geo lookup.
-const endpointLat = computed(() => props.latitude ?? selfGeo.value.lat ?? 0)
-const endpointLon = computed(() => props.longitude ?? selfGeo.value.lon ?? 0)
+const endpointLat = computed(() => props.latitude ?? selfGeo.value.lat)
+const endpointLon = computed(() => props.longitude ?? selfGeo.value.lon)
 
 const endpointCoords = computed(() => {
   const lat = endpointLat.value
   const lon = endpointLon.value
+  if (lat === null || lon === null) return '—'
   const latDir = lat >= 0 ? 'N' : 'S'
   const lonDir = lon >= 0 ? 'E' : 'W'
   return `${Math.abs(lat).toFixed(2)}${latDir} ${Math.abs(lon).toFixed(2)}${lonDir}`
@@ -204,23 +211,19 @@ async function refreshSelfGeo() {
   }
 }
 
+/** Turn the globe: +z stays north, and east is to the viewer's right. */
+const view = (v: Vec) => ({
+  right: v.x * Math.sin(rotationAngle) + v.y * Math.cos(rotationAngle),
+  up: v.z,
+  depth: v.x * Math.cos(rotationAngle) - v.y * Math.sin(rotationAngle),
+})
+
 // Project lat/lon to 2D position on the canvas globe
 const projectToCanvas = (lat: number, lon: number, cx: number, cy: number, radius: number) => {
-  const phi = (90 - lat) * (Math.PI / 180)
-  const theta = (lon + rotationAngle * (180 / Math.PI)) * (Math.PI / 180)
-
-  const x3d = Math.sin(phi) * Math.cos(theta)
-  const y3d = Math.cos(phi)
-  const z3d = Math.sin(phi) * Math.sin(theta)
-
+  const p = view(toVec(lat, lon))
   // Only visible if on the front hemisphere
-  if (z3d < -0.1) return null
-
-  return {
-    x: cx + x3d * radius,
-    y: cy - y3d * radius,
-    z: z3d
-  }
+  if (p.depth < -0.1) return null
+  return { x: cx + p.right * radius, y: cy - p.up * radius, z: p.depth }
 }
 
 const endpointVisible = ref(false)
@@ -228,8 +231,7 @@ const endpointStyle = ref<Record<string, string>>({})
 const endpointLabel = computed(() => props.city || t('panels.globe.endpoint'))
 
 // Update the CSS position of the endpoint marker
-const updateEndpointMarker = (cx: number, cy: number, radius: number) => {
-  const pos = projectToCanvas(endpointLat.value, endpointLon.value, cx, cy, radius)
+const updateEndpointMarker = (pos: ReturnType<typeof projectToCanvas>) => {
   if (pos && pos.z > -0.1) {
     endpointVisible.value = true
     endpointStyle.value = {
@@ -342,7 +344,17 @@ const drawGlobe = () => {
   }
 
   // Draw endpoint as a pulsing dot
-  const epPos = projectToCanvas(endpointLat.value, endpointLon.value, cx, cy, radius)
+  const lat = endpointLat.value
+  const lon = endpointLon.value
+  const known = lat !== null && lon !== null
+  drawOverlay(ctx, view, cx, cy, radius, {
+    home: known ? toVec(lat, lon) : null,
+    traces: traces.value,
+    satellites: satellites.value,
+    ...colours.value,
+  }, performance.now() / 1000)
+
+  const epPos = known ? projectToCanvas(lat, lon, cx, cy, radius) : null
   if (epPos && epPos.z > -0.1) {
     const pulse = Math.sin(Date.now() / 300) * 0.3 + 0.7
     // Outer ring
@@ -360,12 +372,18 @@ const drawGlobe = () => {
   }
 
   // Update endpoint HTML marker
-  updateEndpointMarker(cx, cy, radius)
+  updateEndpointMarker(epPos)
 }
 
 const animate = () => {
-  rotationAngle += ROTATION_SPEED
-  drawGlobe()
+  const now = performance.now()
+  const elapsed = now - lastFrameAt
+  if (elapsed >= FRAME_MS) {
+    lastFrameAt = now
+    // After a pause, carry on from where the globe stopped.
+    rotationAngle += Math.min(elapsed, 200) / 1000 * ROTATION_SPEED
+    drawGlobe()
+  }
   animationFrame = requestAnimationFrame(animate)
 }
 
@@ -424,20 +442,17 @@ onUnmounted(() => {
 .globe-container {
   position: relative;
   width: 100%;
-  /* Grow into spare column height, but CAP it: uncapped growth pushed the
-     traffic chart below the fold. The globe should absorb slack, not consume
-     the column. */
-  flex: 0 1 auto;
-  height: auto;
-  min-height: 12vh;
-  max-height: 22vh;
+  /* Takes whatever the panel has left; the column decides how much that is. */
+  flex: 1 1 0;
+  min-height: 0;
   overflow: hidden;
   margin: 0.3vh 0;
 }
 
 .globe-canvas {
-  width: 100%;
-  height: 100%;
+  /* Out of the flow, so its own size cannot hold the container open. */
+  position: absolute;
+  inset: 0;
   display: block;
 }
 

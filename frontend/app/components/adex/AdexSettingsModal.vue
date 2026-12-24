@@ -186,6 +186,32 @@
                 </p>
               </div>
 
+              <div class="settings-field settings-field-toggle">
+                <label class="settings-label">{{ t('settings.theme.globeConnections') }}</label>
+                <USwitch
+                  v-model="localSettings.display.globeConnections"
+                  size="md"
+                  color="primary"
+                  :aria-label="t('settings.theme.globeConnections')"
+                />
+              </div>
+              <p class="settings-hint">
+                {{ t('settings.theme.globeConnectionsHint') }}
+              </p>
+
+              <div class="settings-field settings-field-toggle">
+                <label class="settings-label">{{ t('settings.theme.globeSatellites') }}</label>
+                <USwitch
+                  v-model="localSettings.display.globeSatellites"
+                  size="md"
+                  color="primary"
+                  :aria-label="t('settings.theme.globeSatellites')"
+                />
+              </div>
+              <p class="settings-hint">
+                {{ t('settings.theme.globeSatellitesHint') }}
+              </p>
+
               <!-- Terminal palette. Merged in from what used to be its own
                    COLOR SCHEME panel: two controls did not justify a separate
                    section, and the palette is part of theming. -->
@@ -940,6 +966,19 @@
                 {{ t('settings.advanced.webglHint') }}
               </p>
 
+              <div class="settings-field settings-field-toggle">
+                <label class="settings-label">{{ t('settings.advanced.debugMode') }}</label>
+                <USwitch
+                  v-model="localSettings.advanced.debugMode"
+                  size="md"
+                  color="primary"
+                  :aria-label="t('settings.advanced.debugMode')"
+                />
+              </div>
+              <p class="settings-hint">
+                {{ t('settings.advanced.debugModeHint', { path: debugLogPath }) }}
+              </p>
+
               <div class="settings-field">
                 <label class="settings-label">{{ t('settings.advanced.scrollback', { lines: localSettings.advanced.scrollback }) }}</label>
                 <input
@@ -1147,6 +1186,10 @@ interface SettingsData {
     /** Globe panel implementation: 'classic' dot grid or 'geo' country
      *  outlines. */
     globeStyle: string
+    /** Lines to the countries of open connections. */
+    globeConnections: boolean
+    /** Decorative satellites. */
+    globeSatellites: boolean
     /** Interface language code; '' follows the system. */
     language: string
   }
@@ -1203,6 +1246,8 @@ interface SettingsData {
     allowWindowedMode: boolean
     /** Draw the terminal with WebGL. Off by default: some GPU drivers crash. */
     terminalWebgl: boolean
+    /** Write detailed messages to debug.log. */
+    debugMode: boolean
     scrollback: number
     /** Skip the boot splash entirely. Read by pages/index.vue on
      *  startup; equivalent to passing `--nointro` to the original
@@ -1946,7 +1991,7 @@ function getDefaultSettings(): SettingsData {
       workingDirectory: '/',
     },
     display: {
-      theme: 'default',
+      theme: 'tron',
       keyboardLayout: 'en-US',
       terminalFontSize: 14,
       fontFamily: "'Fira Code', monospace",
@@ -1956,6 +2001,8 @@ function getDefaultSettings(): SettingsData {
       layout: '',
       // Matches the Go default in models.DefaultUISettings.
       globeStyle: 'classic',
+      globeConnections: true,
+      globeSatellites: true,
       language: '',
     },
     audio: {
@@ -1998,6 +2045,7 @@ function getDefaultSettings(): SettingsData {
     advanced: {
       allowWindowedMode: false,
       terminalWebgl: false,
+      debugMode: false,
       scrollback: 5000,
       nointro: false,
       forceFullscreen: false,
@@ -2117,7 +2165,15 @@ watch(
 
 // ---- Init ----
 
+/** Where debug mode writes, shown beside its switch. */
+const debugLogPath = ref('debug.log')
+
 onMounted(async () => {
+  void import('~/lib/wailsjs/coordinator')
+    .then(c => c.GetDebugLogPath())
+    .then((path) => { if (path) debugLogPath.value = path })
+    .catch(() => undefined)
+
   const stored = loadFromStorage()
   Object.assign(localSettings, stored)
 
@@ -2191,7 +2247,7 @@ onMounted(async () => {
   left: -0.15vh;
   right: -0.15vh;
   bottom: -0.15vh;
-  border: var(--border_width, 0.092vh) solid rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.2);
+  border: var(--border_width, 0.092vh) solid rgba(var(--accent-rgb), 0.2);
   clip-path: polygon(
     0% 1.5vh,
     1.5vh 0%,
@@ -2214,7 +2270,7 @@ onMounted(async () => {
   height: 4vh;
   padding: 0 2vw;
   border-bottom: var(--border_width, 0.092vh) solid var(--border_color, rgba(170, 207, 209, 0.5));
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.05);
+  background: rgba(var(--accent-rgb), 0.05);
   flex-shrink: 0;
 }
 
@@ -2227,7 +2283,7 @@ onMounted(async () => {
 }
 
 .settings-header-bracket {
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.4);
+  color: rgba(var(--accent-rgb), 0.4);
 }
 
 .settings-close-btn {
@@ -2246,7 +2302,7 @@ onMounted(async () => {
 }
 
 .settings-close-btn:hover {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
   color: var(--color_accent, rgb(170, 207, 209));
 }
 
@@ -2274,7 +2330,7 @@ onMounted(async () => {
   padding: 0.8vh 1.2vw;
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: 1.1vh;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.5);
+  color: rgba(var(--accent-rgb), 0.5);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   cursor: pointer;
@@ -2283,12 +2339,12 @@ onMounted(async () => {
 }
 
 .settings-sidebar-item:hover {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
   color: var(--color_accent, rgb(170, 207, 209));
 }
 
 .settings-sidebar-item.active {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   color: var(--color_accent, rgb(170, 207, 209));
 }
 
@@ -2351,7 +2407,7 @@ onMounted(async () => {
   display: block;
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: 1.05vh;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.7);
+  color: rgba(var(--accent-rgb), 0.7);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 0.5vh;
@@ -2365,8 +2421,8 @@ onMounted(async () => {
 .settings-input {
   width: 100%;
   height: 3vh;
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.05);
-  border: var(--border_width, 0.092vh) solid rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.3);
+  background: rgba(var(--accent-rgb), 0.05);
+  border: var(--border_width, 0.092vh) solid rgba(var(--accent-rgb), 0.3);
   color: var(--color_accent, rgb(170, 207, 209));
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: 1.1vh;
@@ -2377,11 +2433,11 @@ onMounted(async () => {
 
 .settings-input:focus {
   border-color: var(--color_accent, rgb(170, 207, 209));
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .settings-input::placeholder {
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.25);
+  color: rgba(var(--accent-rgb), 0.25);
 }
 
 /* Read-only value rows — used by the Updates tab to display current
@@ -2390,8 +2446,8 @@ onMounted(async () => {
 .settings-readonly {
   width: 100%;
   padding: 0.4vh 0.6vw;
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.04);
-  border: var(--border_width, 0.092vh) solid rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.15);
+  background: rgba(var(--accent-rgb), 0.04);
+  border: var(--border_width, 0.092vh) solid rgba(var(--accent-rgb), 0.15);
   color: var(--color_accent, rgb(170, 207, 209));
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: 1.05vh;
@@ -2518,8 +2574,8 @@ onMounted(async () => {
 .settings-select {
   width: 100%;
   height: 3vh;
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.05);
-  border: var(--border_width, 0.092vh) solid rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.3);
+  background: rgba(var(--accent-rgb), 0.05);
+  border: var(--border_width, 0.092vh) solid rgba(var(--accent-rgb), 0.3);
   color: var(--color_accent, rgb(170, 207, 209));
   font-family: var(--font_main, 'Fira Code', monospace);
   font-size: 1.1vh;
@@ -2555,7 +2611,7 @@ onMounted(async () => {
   height: 0.5vh;
   -webkit-appearance: none;
   appearance: none;
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   outline: none;
   border-radius: 0;
   margin-top: 0.5vh;
@@ -2596,7 +2652,7 @@ onMounted(async () => {
   gap: 1vw;
   padding: 1vh 2vw;
   border-top: var(--border_width, 0.092vh) solid var(--border_color, rgba(170, 207, 209, 0.5));
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.03);
+  background: rgba(var(--accent-rgb), 0.03);
   flex-shrink: 0;
 }
 
@@ -2613,34 +2669,34 @@ onMounted(async () => {
   letter-spacing: 0.15em;
   cursor: pointer;
   transition: all 0.15s;
-  border: var(--border_width, 0.092vh) solid rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.3);
+  border: var(--border_width, 0.092vh) solid rgba(var(--accent-rgb), 0.3);
   background: transparent;
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.7);
+  color: rgba(var(--accent-rgb), 0.7);
 }
 
 .settings-btn:hover {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   color: var(--color_accent, rgb(170, 207, 209));
 }
 
 .settings-btn-primary {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   border-color: var(--color_accent, rgb(170, 207, 209));
   color: var(--color_accent, rgb(170, 207, 209));
 }
 
 .settings-btn-primary:hover {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.3);
+  background: rgba(var(--accent-rgb), 0.3);
 }
 
 .settings-btn-secondary {
-  border-color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.2);
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.5);
+  border-color: rgba(var(--accent-rgb), 0.2);
+  color: rgba(var(--accent-rgb), 0.5);
 }
 
 .settings-btn-secondary:hover {
-  border-color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.4);
-  color: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.8);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  color: rgba(var(--accent-rgb), 0.8);
 }
 
 /* Modal transition */
@@ -2683,11 +2739,11 @@ onMounted(async () => {
 
 .settings-content::-webkit-scrollbar-thumb,
 .settings-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 .settings-content::-webkit-scrollbar-thumb:hover,
 .settings-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--color_r, 170), var(--color_g, 207), var(--color_b, 209), 0.4);
+  background: rgba(var(--accent-rgb), 0.4);
 }
 </style>

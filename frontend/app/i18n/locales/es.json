@@ -475,7 +475,11 @@
       "useThemeColors": "Usar los colores del tema",
       "useThemeColorsHint": "Si está ACTIVADO, la paleta del terminal se deriva del tema activo. DESACTÍVALO para elegir otro esquema de color.",
       "scheme": "Esquema",
-      "searchSchemes": "Buscar esquemas..."
+      "searchSchemes": "Buscar esquemas...",
+      "globeConnections": "Trazas de conexión",
+      "globeConnectionsHint": "Dibuja una línea hasta el país de cada conexión abierta. Los países salen de una tabla incluida en aDex, así que ninguna dirección sale de este equipo.",
+      "globeSatellites": "Satélites",
+      "globeSatellitesHint": "Satélites decorativos que giran alrededor del globo."
     },
     "keyboard": {
       "title": "TECLADO",
@@ -652,7 +656,9 @@
       "webgl": "Renderizador WebGL del terminal",
       "webglAria": "Renderizador WebGL del terminal",
       "webglHint": "Más rápido cuando se desplaza mucho texto. Se aplica a los terminales que abras después de guardar. Algunos controladores gráficos fallan con él; desactívalo si aDex se cierra solo.",
-      "scrollback": "Historial del terminal ({lines} líneas)"
+      "scrollback": "Historial del terminal ({lines} líneas)",
+      "debugMode": "Modo de depuración",
+      "debugModeHint": "Escribe mensajes detallados en {path} para informar de fallos. Nunca se registra lo que escribes ni lo que muestra el terminal."
     },
     "updates": {
       "title": "ACTUALIZACIONES",

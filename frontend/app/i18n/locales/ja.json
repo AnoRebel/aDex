@@ -472,7 +472,11 @@
       "useThemeColors": "テーマの色を使う",
       "useThemeColorsHint": "オンにするとターミナルのパレットはアクティブなテーマから決まります。オフにすると別の配色を選べます。",
       "scheme": "配色",
-      "searchSchemes": "配色を検索..."
+      "searchSchemes": "配色を検索...",
+      "globeConnections": "接続の軌跡",
+      "globeConnectionsHint": "開いている接続ごとに、相手の国まで線を描きます。国は aDex に内蔵された表で調べるため、アドレスがこのコンピューターの外に送られることはありません。",
+      "globeSatellites": "人工衛星",
+      "globeSatellitesHint": "地球のまわりを回る装飾用の衛星です。"
     },
     "keyboard": {
       "title": "キーボード",
@@ -646,7 +650,9 @@
       "webgl": "ターミナルの WebGL レンダラー",
       "webglAria": "ターミナルの WebGL レンダラー",
       "webglHint": "大量のテキストが流れるときに高速になります。保存後に開いたターミナルに適用されます。一部のグラフィックドライバーではクラッシュするため、aDex が勝手に終了する場合はオフにしてください。",
-      "scrollback": "ターミナルのスクロールバック（{lines} 行）"
+      "scrollback": "ターミナルのスクロールバック（{lines} 行）",
+      "debugMode": "デバッグモード",
+      "debugModeHint": "不具合の報告に役立つ詳しいメッセージを {path} に書き込みます。入力した内容や端末の表示は記録されません。"
     },
     "updates": {
       "title": "アップデート",

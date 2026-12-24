@@ -63,6 +63,10 @@ type UIDisplaySettings struct {
 	Layout string `json:"layout"`
 	// Globe rendering style: "classic" (stylised dot grid) or "geo" (country outlines).
 	GlobeStyle string `json:"globeStyle"`
+	// GlobeConnections draws a line to the country of each open connection.
+	GlobeConnections bool `json:"globeConnections"`
+	// GlobeSatellites draws decorative satellites.
+	GlobeSatellites bool `json:"globeSatellites"`
 	// Interface language code ("en", "es", ...). Empty = follow the system.
 	Language string `json:"language"`
 }
@@ -122,6 +126,8 @@ type UIAdvancedSettings struct {
 	WindowOpacity int `json:"windowOpacity"`
 	// WindowBlur asks the desktop to blur what shows through.
 	WindowBlur bool `json:"windowBlur"`
+	// DebugMode writes detailed messages to debug.log. Never terminal content.
+	DebugMode bool `json:"debugMode"`
 }
 
 // DefaultUISettings mirrors getDefaultSettings() in AdexSettingsModal.vue
@@ -147,6 +153,8 @@ func DefaultUISettings() *UISettings {
 			FontFamily:       "'Fira Code', monospace",
 			Layout:           "",
 			GlobeStyle:       "classic",
+			GlobeConnections: true,
+			GlobeSatellites:  true,
 		},
 		Audio: UIAudioSettings{
 			Enabled:             true,

@@ -102,6 +102,9 @@ Each layout needs an `id` (what gets stored as your layout choice) and a
 `regions` map. Regions are `left`, `centre`, `right` and `bottom`; each holds
 the panels to show there, in order.
 
+The terminal is always shown. List `terminal` in `centre` to put other panels
+above or below it. A region you leave out is empty.
+
 Available panels:
 
 | Panel | Shows |
@@ -136,14 +139,14 @@ right, and `RESET DEFAULTS` / `CANCEL` / `SAVE` along the bottom.
 | Panel | What it controls |
 |---|---|
 | **Terminal** | Shell path, arguments, working directory |
-| **Theme** | Theme, layout preset, globe style, terminal colour palette |
+| **Theme** | Theme, layout preset, globe style, connection traces, satellites, terminal colour palette |
 | **Keyboard** | On-screen keyboard layout |
 | **Font** | Interface and terminal fonts, terminal font size |
 | **Audio** | Master enable, volume, soundpack, per-category cues |
 | **Network** | Ping target and refresh behaviour |
 | **Security** | Security-related options |
 | **System** | Startup directory and system behaviour |
-| **Advanced** | Window style (frameless, translucent), GPU acceleration, notifications, file manager view, terminal renderer and scrollback |
+| **Advanced** | Window style (frameless, translucent), GPU acceleration, notifications, file manager view, debug mode, terminal renderer and scrollback |
 | **Updates** | Update checking |
 
 ### Translucent window
@@ -184,6 +187,25 @@ Changing the shell path affects **new** terminals; existing tabs keep the
 shell they started with.
 
 ---
+
+### Connections and satellites on the globe
+
+Both globe styles can show two extras, on by default, in Settings → Theme:
+
+- **Connection traces** — a line from you to the country of each open connection.
+  aDex looks the country up in a table it carries with it, so no address leaves
+  your computer. The table names the country a range is registered in, which is
+  not always where the server stands. If **GeoIP** is off in Settings → Network,
+  aDex does not know where you are, so it marks the countries without lines.
+- **Satellites** — decorative; they do not follow real orbits.
+
+### Debug mode
+
+Settings → Advanced → **Debug Mode** writes detailed messages to `debug.log`,
+beside your settings file, from the moment you save. Attach it when you report a
+fault. It never holds what you type or what a terminal shows, but it does name
+files, folders and hardware, so read it before you share it. At 5 MB it starts
+again and keeps one older copy, `debug.log.old`.
 
 ## The on-screen keyboard
 

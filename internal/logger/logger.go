@@ -478,7 +478,8 @@ func (l *Logger) IsEnabled(level LogLevel) bool {
 
 // log is the core logging method
 func (l *Logger) log(level LogLevel, message string, err error, context ...map[string]interface{}) {
-	if !l.IsEnabled(level) {
+	enabled := l.IsEnabled(level)
+	if !enabled && !DebugLogEnabled() {
 		return
 	}
 
@@ -513,6 +514,11 @@ func (l *Logger) log(level LogLevel, message string, err error, context ...map[s
 				entry.Context[k] = v
 			}
 		}
+	}
+
+	writeDebugLog(l.formatText(entry))
+	if !enabled {
+		return
 	}
 
 	// Write log entry

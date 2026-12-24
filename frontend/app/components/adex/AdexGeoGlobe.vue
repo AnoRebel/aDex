@@ -54,9 +54,10 @@
  * Geometry is the 110m world atlas (~105 KB), loaded lazily so a user on the
  * classic globe never downloads it.
  */
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useDocumentVisibility, useResizeObserver, useDevicePixelRatio } from '@vueuse/core'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick, toRaw } from 'vue'
+import { useDocumentVisibility, useResizeObserver, useDevicePixelRatio, useStorage } from '@vueuse/core'
 import { feature } from 'topojson-client'
+import { useGlobeOverlay } from '~/composables/useGlobeOverlay'
 import { useNetworkStore } from '~/stores/network'
 import { useI18n } from '~/composables/useI18n'
 import { GetSelfGeoIP } from '~/lib/wailsjs/coordinator'
@@ -100,12 +101,16 @@ const locationLabel = computed(() => {
 
 let worker: Worker | null = null
 
-/** Read the theme accent. Only the main thread can see CSS variables. */
-function accent(): string {
-  const s = getComputedStyle(document.documentElement)
-  const rgb = s.getPropertyValue('--accent-rgb').trim() || '170, 207, 209'
-  return `rgb(${rgb})`
+const { traces, satellites, colours } = useGlobeOverlay()
+
+/** The worker cannot see CSS variables or settings, so it is sent both. */
+function pushOverlay() {
+  post({ type: 'overlay', traces: toRaw(traces.value).map(t => ({ ...t })), satellites: satellites.value, ...colours.value })
 }
+watch([traces, satellites, colours], pushOverlay)
+
+/** The location lookup asks an outside service; Settings → Network can stop it. */
+const networkSettings = useStorage<{ network?: { geoipEnabled?: boolean } }>('adex-settings', {})
 
 function post(msg: Record<string, unknown>) {
   worker?.postMessage(msg)
@@ -121,6 +126,7 @@ function pushSize() {
 }
 
 async function refreshGeo() {
+  if (networkSettings.value?.network?.geoipEnabled === false) return
   try {
     const raw: any = await GetSelfGeoIP()
     const lat = Number(raw?.latitude ?? raw?.lat)
@@ -179,8 +185,9 @@ onMounted(async () => {
     width: rect.width,
     height: rect.height,
     dpr: pixelRatio.value || 1,
-    colour: accent(),
+    colour: colours.value.accent,
   }, [offscreen])
+  pushOverlay()
 
   void refreshGeo()
 })
@@ -194,22 +201,20 @@ onUnmounted(() => {
 
 <style scoped>
 .geo-globe-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* The canvas is sized by ASPECT RATIO, not by viewport height. Competing vh
-   caps here and on the panel in pages/index.vue clipped either the bottom of
-   the sphere or the readouts underneath it, depending on which cap lost. A
-   square box derived from the column's own width has no such conflict — the
-   globe is circular, so its natural box IS square. */
+/* Takes whatever the panel has left. The worker draws the largest circle that
+   fits, so the box needs no fixed shape. */
 .globe-container {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  max-height: 17vh;
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-height: 0;
   overflow: hidden;
   margin: 0.3vh 0;
 }

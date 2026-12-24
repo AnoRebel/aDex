@@ -475,7 +475,11 @@
       "useThemeColors": "Utiliser les couleurs du thème",
       "useThemeColorsHint": "Si ACTIVÉ, la palette du terminal découle du thème actif. DÉSACTIVEZ pour choisir un autre jeu de couleurs.",
       "scheme": "Jeu de couleurs",
-      "searchSchemes": "Rechercher un jeu de couleurs..."
+      "searchSchemes": "Rechercher un jeu de couleurs...",
+      "globeConnections": "Tracés des connexions",
+      "globeConnectionsHint": "Trace une ligne vers le pays de chaque connexion ouverte. Les pays viennent d'une table intégrée à aDex : aucune adresse ne quitte cet ordinateur.",
+      "globeSatellites": "Satellites",
+      "globeSatellitesHint": "Satellites décoratifs en orbite autour du globe."
     },
     "keyboard": {
       "title": "CLAVIER",
@@ -652,7 +656,9 @@
       "webgl": "Rendu WebGL du terminal",
       "webglAria": "Rendu WebGL du terminal",
       "webglHint": "Plus rapide quand beaucoup de texte défile. S'applique aux terminaux ouverts après l'enregistrement. Certains pilotes graphiques plantent avec ce rendu ; désactivez-le si aDex se ferme tout seul.",
-      "scrollback": "Historique du terminal ({lines} lignes)"
+      "scrollback": "Historique du terminal ({lines} lignes)",
+      "debugMode": "Mode débogage",
+      "debugModeHint": "Écrit des messages détaillés dans {path} pour signaler les pannes. Ce que vous tapez et ce qu'affiche le terminal ne sont jamais enregistrés."
     },
     "updates": {
       "title": "MISES À JOUR",

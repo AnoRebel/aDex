@@ -25,25 +25,6 @@ type GeoIPInfo struct {
 	Timestamp    time.Time `json:"timestamp"`
 }
 
-// NetworkConnectionWithGeo extends NetworkConnection with GeoIP data
-type NetworkConnectionWithGeo struct {
-	// Network connection fields
-	LocalAddr     string    `json:"localAddr"`
-	RemoteAddr    string    `json:"remoteAddr"`
-	State         string    `json:"state"`
-	PID           int       `json:"pid"`
-	ProcessName   string    `json:"processName"`
-	Protocol      string    `json:"protocol"`
-	BytesSent     uint64    `json:"bytesSent"`
-	BytesRecv     uint64    `json:"bytesRecv"`
-	Established   time.Time `json:"established"`
-	LastActivity  time.Time `json:"lastActivity"`
-
-	// GeoIP fields
-	RemoteGeoIP  *GeoIPInfo `json:"remoteGeoIP,omitempty"`
-	CountryFlag  string     `json:"countryFlag,omitempty"`
-}
-
 // GeoIPSettings contains user preferences for GeoIP functionality
 type GeoIPSettings struct {
 	Enabled         bool          `json:"enabled"`

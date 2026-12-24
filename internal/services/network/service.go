@@ -5,7 +5,9 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"net/netip"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -13,6 +15,7 @@ import (
 	"aDex/internal/events"
 	"aDex/internal/models"
 	"aDex/internal/services/geoip"
+	"aDex/internal/services/geoip/country"
 
 	networkLib "github.com/shirou/gopsutil/v4/net"
 )
@@ -22,6 +25,7 @@ type NetworkService struct {
 	eventBus      events.IEventBus
 	config        *NetworkServiceConfig
 	connections   map[string]*NetworkConnection
+	connectionsAt time.Time
 	bandwidthData map[string]*BandwidthData
 	alerts        []NetworkAlert
 	mutex         sync.RWMutex
@@ -286,6 +290,9 @@ func (s *NetworkService) GetConnections(ctx context.Context) ([]*NetworkConnecti
 	if !s.config.EnableConnectionTracking {
 		return nil, fmt.Errorf("connection tracking is disabled")
 	}
+	if err := s.refreshConnections(ctx); err != nil {
+		return nil, err
+	}
 
 	s.mutex.RLock()
 	defer s.mutex.RUnlock()
@@ -469,13 +476,6 @@ func (s *NetworkService) monitor(ctx context.Context) error {
 		return fmt.Errorf("failed to update network metrics: %w", err)
 	}
 
-	// Update connections if enabled
-	if s.config.EnableConnectionTracking {
-		if err := s.updateConnections(ctx); err != nil {
-			return fmt.Errorf("failed to update connections: %w", err)
-		}
-	}
-
 	// Check alerts if enabled
 	if s.config.EnableAlerts {
 		s.checkAlerts()
@@ -587,24 +587,103 @@ func (s *NetworkService) calculateBandwidthRates(data *BandwidthData) {
 	}
 }
 
-// updateConnections updates the network connections list
-func (s *NetworkService) updateConnections(ctx context.Context) error {
-	// This is a placeholder - in a real implementation, you would use
-	// platform-specific APIs to get actual connection information
-	// For now, we'll maintain a simple connection tracking system
+// connectionsMaxAge limits how often the system is asked for its connections:
+// matching them to processes reads every process on the machine.
+const connectionsMaxAge = 5 * time.Second
 
+// refreshConnections lists the established connections to other machines. It
+// runs when someone asks, not on the monitoring tick, so it costs nothing while
+// the network panels are hidden.
+func (s *NetworkService) refreshConnections(ctx context.Context) error {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	// Clean up old connections (older than 5 minutes)
-	cutoff := time.Now().Add(-5 * time.Minute)
-	for key, conn := range s.connections {
-		if conn.LastActivity.Before(cutoff) {
-			delete(s.connections, key)
-		}
+	if time.Since(s.connectionsAt) < connectionsMaxAge {
+		return nil
+	}
+	stats, err := networkLib.ConnectionsWithoutUidsWithContext(ctx, "tcp")
+	if err != nil {
+		return fmt.Errorf("failed to list connections: %w", err)
 	}
 
+	now := time.Now()
+	current := make(map[string]*NetworkConnection)
+	for _, c := range stats {
+		remote, err := netip.ParseAddr(c.Raddr.IP)
+		if c.Status != "ESTABLISHED" || err != nil || remote.Unmap().IsLoopback() {
+			continue
+		}
+		local := net.JoinHostPort(c.Laddr.IP, strconv.Itoa(int(c.Laddr.Port)))
+		peer := net.JoinHostPort(c.Raddr.IP, strconv.Itoa(int(c.Raddr.Port)))
+		key := local + ">" + peer
+		established := now
+		if old, ok := s.connections[key]; ok {
+			established = old.Established
+		}
+		current[key] = &NetworkConnection{
+			LocalAddr: local, RemoteAddr: peer, State: c.Status, PID: int(c.Pid),
+			Protocol: "tcp", Established: established, LastActivity: now,
+		}
+	}
+	s.connections = current
+	s.connectionsAt = now
 	return nil
+}
+
+// ConnectionTrace is a country this machine has open connections to. It carries
+// no address: the globe only needs the position.
+type ConnectionTrace struct {
+	Country   string  `json:"country"`
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+	Count     int     `json:"count"`
+}
+
+// GetConnectionTraces groups the open connections by country, busiest first.
+// Countries come from the built-in table; nothing is sent anywhere.
+func (s *NetworkService) GetConnectionTraces(ctx context.Context) ([]ConnectionTrace, error) {
+	if err := s.refreshConnections(ctx); err != nil {
+		return nil, err
+	}
+	s.mutex.RLock()
+	defer s.mutex.RUnlock()
+
+	remotes := make([]string, 0, len(s.connections))
+	for _, c := range s.connections {
+		remotes = append(remotes, c.RemoteAddr)
+	}
+	return groupTraces(remotes), nil
+}
+
+func groupTraces(remotes []string) []ConnectionTrace {
+	byCountry := make(map[string]*ConnectionTrace)
+	for _, remote := range remotes {
+		addr, err := netip.ParseAddrPort(remote)
+		if err != nil {
+			continue
+		}
+		place, ok := country.Lookup(addr.Addr())
+		if !ok {
+			continue
+		}
+		t := byCountry[place.Code]
+		if t == nil {
+			t = &ConnectionTrace{Country: place.Code, Latitude: place.Latitude, Longitude: place.Longitude}
+			byCountry[place.Code] = t
+		}
+		t.Count++
+	}
+	out := make([]ConnectionTrace, 0, len(byCountry))
+	for _, t := range byCountry {
+		out = append(out, *t)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Count != out[j].Count {
+			return out[i].Count > out[j].Count
+		}
+		return out[i].Country < out[j].Country
+	})
+	return out
 }
 
 // checkAlerts checks for network alert conditions
@@ -809,96 +888,6 @@ func (s *NetworkService) IsGeoIPEnabled() bool {
 	return s.geoipService.IsEnabled()
 }
 
-// GetConnectionsWithGeoIP returns network connections with GeoIP information
-func (s *NetworkService) GetConnectionsWithGeoIP(ctx context.Context) ([]*models.NetworkConnectionWithGeo, error) {
-	connections, err := s.GetConnections(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get connections: %w", err)
-	}
-
-	if !s.IsGeoIPEnabled() {
-		// Return connections without GeoIP data
-		result := make([]*models.NetworkConnectionWithGeo, len(connections))
-		for i, conn := range connections {
-			result[i] = &models.NetworkConnectionWithGeo{
-				LocalAddr:    conn.LocalAddr,
-				RemoteAddr:   conn.RemoteAddr,
-				State:        conn.State,
-				PID:          conn.PID,
-				ProcessName:  conn.ProcessName,
-				Protocol:     conn.Protocol,
-				BytesSent:    conn.BytesSent,
-				BytesRecv:    conn.BytesRecv,
-				Established:  conn.Established,
-				LastActivity: conn.LastActivity,
-			}
-		}
-		return result, nil
-	}
-
-	result := make([]*models.NetworkConnectionWithGeo, len(connections))
-	for i, conn := range connections {
-		connWithGeo := &models.NetworkConnectionWithGeo{
-			LocalAddr:    conn.LocalAddr,
-			RemoteAddr:   conn.RemoteAddr,
-			State:        conn.State,
-			PID:          conn.PID,
-			ProcessName:  conn.ProcessName,
-			Protocol:     conn.Protocol,
-			BytesSent:    conn.BytesSent,
-			BytesRecv:    conn.BytesRecv,
-			Established:  conn.Established,
-			LastActivity: conn.LastActivity,
-		}
-
-		// Extract IP from remote address
-		ip := s.extractIPFromAddr(conn.RemoteAddr)
-		if ip != "" {
-			// Try to get GeoIP data (use cached data if available)
-			if geoipData, err := s.geoipService.GetCachedGeoIPData(ip); err == nil {
-				connWithGeo.RemoteGeoIP = &models.GeoIPInfo{
-					IP:           geoipData.IP,
-					Country:      geoipData.Country,
-					CountryCode:  geoipData.CountryCode,
-					Region:       geoipData.Region,
-					RegionCode:   geoipData.RegionCode,
-					City:         geoipData.City,
-					Latitude:     geoipData.Latitude,
-					Longitude:    geoipData.Longitude,
-					ISP:          geoipData.ISP,
-					Organization: geoipData.Organization,
-					AS:           geoipData.AS,
-					Timezone:     geoipData.Timezone,
-					IsVPN:        geoipData.IsVPN,
-					IsProxy:      geoipData.IsProxy,
-					IsMobile:     geoipData.IsMobile,
-					Timestamp:    geoipData.Timestamp,
-				}
-				connWithGeo.CountryFlag = connWithGeo.RemoteGeoIP.GetCountryFlag()
-			} else {
-				// Try to fetch fresh data (non-blocking)
-				go func() {
-					if freshData, err := s.geoipService.GetGeoIPData(context.Background(), ip); err == nil {
-						// Cache is updated automatically by the GeoIP service
-						// Emit event to notify frontend
-						if s.eventBus != nil {
-							s.eventBus.Publish(context.Background(), "network:geoip-updated", map[string]interface{}{
-								"connection": conn,
-								"geoip":      freshData,
-								"timestamp":  time.Now(),
-							}, "network-service")
-						}
-					}
-				}()
-			}
-		}
-
-		result[i] = connWithGeo
-	}
-
-	return result, nil
-}
-
 // GetGeoIPDataForIP returns GeoIP data for a specific IP address
 func (s *NetworkService) GetGeoIPDataForIP(ctx context.Context, ip string) (*models.GeoIPInfo, error) {
 	if !s.IsGeoIPEnabled() {
@@ -953,26 +942,4 @@ func (s *NetworkService) ClearGeoIPCache() error {
 		return fmt.Errorf("GeoIP service not initialized")
 	}
 	return s.geoipService.ClearCache()
-}
-
-// extractIPFromAddr extracts IP address from network address string
-func (s *NetworkService) extractIPFromAddr(addr string) string {
-	// Handle IPv6 addresses in brackets
-	if len(addr) > 0 && addr[0] == '[' {
-		if end := strings.Index(addr, "]"); end != -1 {
-			addr = addr[1:end]
-		}
-	}
-
-	// Split on colon to separate IP from port
-	if colonIndex := strings.LastIndex(addr, ":"); colonIndex != -1 {
-		addr = addr[:colonIndex]
-	}
-
-	// Validate IP
-	if net.ParseIP(addr) != nil {
-		return addr
-	}
-
-	return ""
 }

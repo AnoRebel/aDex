@@ -11,6 +11,8 @@
  * trade for OffscreenCanvas and the reason `resize` is an explicit message.
  */
 
+import { drawOverlay, type Overlay } from '../utils/globeOverlay'
+
 /** Tilt of the globe's axis towards the viewer, in radians. */
 const TILT = -15 * Math.PI / 180
 
@@ -49,6 +51,8 @@ let colour = 'rgb(170, 207, 209)'
 
 // Endpoint marker, in radians, or null while the lookup is pending.
 let endpoint: { x: number; y: number; z: number } | null = null
+
+let overlay: Overlay | null = null
 
 let rotation = 0
 let startedAt: number | null = null
@@ -101,7 +105,8 @@ function draw() {
 
   const cx = cssWidth / 2
   const cy = cssHeight / 2
-  const radius = Math.min(cssWidth, cssHeight) / 2 - 4
+  // Leaves room for the satellites, which pass outside the disc.
+  const radius = Math.min(cssWidth, cssHeight) / 2 / (overlay?.satellites ? 1.22 : 1.02) - 3
   if (radius <= 0) return
 
   // Each point is a unit vector [cosφcosλ, cosφsinλ, sinφ] with +z at the
@@ -155,6 +160,13 @@ function draw() {
   ctx.lineWidth = 0.6
   ctx.strokeStyle = colour
   ctx.stroke()
+
+  if (overlay) {
+    drawOverlay(ctx, (v) => {
+      const x1 = v.x * cosL + v.y * sinL
+      return { right: v.y * cosL - v.x * sinL, up: v.z * cosT - x1 * sinT, depth: x1 * cosT + v.z * sinT }
+    }, cx, cy, radius, { ...overlay, home: endpoint }, performance.now() / 1000)
+  }
 
   // Endpoint marker, only when it is on the visible hemisphere — an
   // orthographic projection maps both hemispheres onto the same disc.
@@ -265,8 +277,9 @@ self.onmessage = (e: MessageEvent) => {
       applySize(msg.width, msg.height, msg.dpr)
       draw()
       break
-    case 'colour':
-      colour = msg.colour
+    case 'overlay':
+      overlay = { home: null, traces: msg.traces, satellites: msg.satellites, accent: msg.accent, satelliteColour: msg.satelliteColour }
+      colour = msg.accent
       draw()
       break
     case 'endpoint':

@@ -182,7 +182,6 @@ export function useWails() {
     async getCPUUsage() {
       try {
         const result = await GetCPUUsage()
-        console.log('CPU Usage result:', result)
         return { 
           usage: result?.usage || 0, 
           cores: result?.cores || [],
@@ -198,7 +197,6 @@ export function useWails() {
     async getMemoryUsage() {
       try {
         const result = await GetMemoryUsage()
-        console.log('Memory Usage result:', result)
         return { 
           total: result?.total || 0, 
           used: result?.used || 0, 
