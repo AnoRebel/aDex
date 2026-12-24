@@ -70,3 +70,9 @@
 [data-theme*="-notype"] {
   --scanline-strength: 0;
 }
+
+/* Nuxt UI's switches, inputs and buttons follow the theme too. */
+:root,
+.dark {
+  --ui-primary: var(--accent);
+}

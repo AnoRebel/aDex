@@ -2,6 +2,7 @@
   <div class="mod-panel mod-sysinfo">
     <div class="section-title">
       <span class="title-left">{{ t('panels.sysinfo.title') }}</span>
+      <PanelEnlarge />
     </div>
 
     <div class="sysinfo-row">
@@ -32,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useNow, useDateFormat } from '@vueuse/core'
 import { intervalToDuration } from 'date-fns'

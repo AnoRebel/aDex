@@ -804,10 +804,12 @@ html, body {
 }
 
 /* RAM Watcher Module */
-.mod-ram .section-title .title-left {
+.mod-ram .section-title .title-left,
+.mod-traffic .section-title .title-left {
   flex: 0 0 auto;
 }
-.mod-ram .section-title .title-right {
+.mod-ram .section-title .title-right,
+.mod-traffic .section-title .title-right {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

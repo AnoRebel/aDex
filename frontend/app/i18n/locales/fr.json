@@ -216,6 +216,8 @@
     }
   },
   "panels": {
+    "enlarge": "Agrandir",
+    "shrink": "Fermer la vue agrandie",
     "unknown": "Inconnu",
     "na": "N/D",
     "hardware": {
@@ -283,7 +285,21 @@
       "endpoint": "POINT",
       "location": "LIEU",
       "connections": "CONNEXIONS",
-      "resolving": "Résolution..."
+      "resolving": "Résolution...",
+      "explore": {
+        "hint": "Faites glisser pour tourner le globe, utilisez la molette pour zoomer et cliquez sur un satellite, une connexion ou votre position pour voir ses détails.",
+        "search": "Rechercher sur le globe",
+        "you": "Votre position",
+        "satellites": "Satellites",
+        "decorative": "Les satellites en mouvement sont décoratifs. Activez Positions réelles des satellites dans Paramètres → Thème pour suivre les vrais.",
+        "addresses": "Adresses",
+        "catalogue": "Numéro de catalogue",
+        "altitude": "Altitude",
+        "speed": "Vitesse",
+        "position": "Position",
+        "period": "Durée de l'orbite",
+        "inclination": "Inclinaison"
+      }
     },
     "sparkline": {
       "ariaLabel": "Activité dans le temps",
@@ -479,7 +495,9 @@
       "globeConnections": "Tracés des connexions",
       "globeConnectionsHint": "Trace une ligne vers le pays de chaque connexion ouverte. Les pays viennent d'une table intégrée à aDex : aucune adresse ne quitte cet ordinateur.",
       "globeSatellites": "Satellites",
-      "globeSatellitesHint": "Satellites décoratifs en orbite autour du globe."
+      "globeSatellitesHint": "Satellites en orbite autour du globe.",
+      "globeRealSatellites": "Positions réelles des satellites",
+      "globeRealSatellitesHint": "Montre où se trouvent les satellites les plus brillants, dont la station spatiale. aDex télécharge leurs orbites depuis celestrak.org toutes les quelques heures ; ce site voit alors votre adresse IP. S'il est injoignable, des satellites décoratifs s'affichent."
     },
     "keyboard": {
       "title": "CLAVIER",

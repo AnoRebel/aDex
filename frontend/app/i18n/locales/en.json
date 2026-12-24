@@ -216,6 +216,8 @@
     }
   },
   "panels": {
+    "enlarge": "Enlarge",
+    "shrink": "Close enlarged view",
     "unknown": "Unknown",
     "na": "N/A",
     "hardware": {
@@ -283,7 +285,21 @@
       "endpoint": "ENDPOINT",
       "location": "LOCATION",
       "connections": "CONNECTIONS",
-      "resolving": "Resolving..."
+      "resolving": "Resolving...",
+      "explore": {
+        "hint": "Drag to turn the globe, scroll to zoom, and click a satellite, a connection or your location to see its details.",
+        "search": "Search the globe",
+        "you": "Your location",
+        "satellites": "Satellites",
+        "decorative": "The moving satellites are decorative. Turn on Real Satellite Positions in Settings → Theme to follow real ones.",
+        "addresses": "Addresses",
+        "catalogue": "Catalogue number",
+        "altitude": "Altitude",
+        "speed": "Speed",
+        "position": "Position",
+        "period": "Orbit time",
+        "inclination": "Orbit tilt"
+      }
     },
     "sparkline": {
       "ariaLabel": "Activity over time",
@@ -479,7 +495,9 @@
       "globeConnections": "Connection traces",
       "globeConnectionsHint": "Draws a line to the country of each open connection. Countries come from a table built into aDex, so no address leaves this computer.",
       "globeSatellites": "Satellites",
-      "globeSatellitesHint": "Decorative satellites circling the globe."
+      "globeSatellitesHint": "Satellites circling the globe.",
+      "globeRealSatellites": "Real Satellite Positions",
+      "globeRealSatellitesHint": "Shows where the brightest satellites are now, the space station among them. aDex downloads their orbits from celestrak.org every few hours, which shows that site your IP address. If it cannot be reached, decorative satellites show."
     },
     "keyboard": {
       "title": "KEYBOARD",

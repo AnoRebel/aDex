@@ -38,11 +38,13 @@ A modern terminal emulator with system monitoring, built with Wails v3 and Nuxt 
 - Active connection tracking
 - IP address information
 - GeoIP support (optional, lazy loaded)
+- Globe with your open connections by country and, optionally, real satellites
 
 🎨 **Theming & Layout**
 - 21 themes, applied instantly and persisted
 - 7 layout presets, plus user-defined layouts in `layouts.json`
 - Every panel individually toggleable and reorderable
+- Information panels open large; the enlarged globe is interactive
 - Movable, resizable settings panel
 - Optional translucent window with adjustable background opacity and blur
 

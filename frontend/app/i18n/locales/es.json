@@ -216,6 +216,8 @@
     }
   },
   "panels": {
+    "enlarge": "Ampliar",
+    "shrink": "Cerrar vista ampliada",
     "unknown": "Desconocido",
     "na": "N/D",
     "hardware": {
@@ -283,7 +285,21 @@
       "endpoint": "EXTREMO",
       "location": "UBICACIÓN",
       "connections": "CONEXIONES",
-      "resolving": "Resolviendo..."
+      "resolving": "Resolviendo...",
+      "explore": {
+        "hint": "Arrastra para girar el globo, usa la rueda para acercar y haz clic en un satélite, una conexión o tu ubicación para ver sus detalles.",
+        "search": "Buscar en el globo",
+        "you": "Tu ubicación",
+        "satellites": "Satélites",
+        "decorative": "Los satélites en movimiento son decorativos. Activa Posiciones reales de satélites en Ajustes → Tema para seguir los reales.",
+        "addresses": "Direcciones",
+        "catalogue": "Número de catálogo",
+        "altitude": "Altitud",
+        "speed": "Velocidad",
+        "position": "Posición",
+        "period": "Duración de la órbita",
+        "inclination": "Inclinación"
+      }
     },
     "sparkline": {
       "ariaLabel": "Actividad a lo largo del tiempo",
@@ -479,7 +495,9 @@
       "globeConnections": "Trazas de conexión",
       "globeConnectionsHint": "Dibuja una línea hasta el país de cada conexión abierta. Los países salen de una tabla incluida en aDex, así que ninguna dirección sale de este equipo.",
       "globeSatellites": "Satélites",
-      "globeSatellitesHint": "Satélites decorativos que giran alrededor del globo."
+      "globeSatellitesHint": "Satélites que giran alrededor del globo.",
+      "globeRealSatellites": "Posiciones reales de satélites",
+      "globeRealSatellitesHint": "Muestra dónde están ahora los satélites más brillantes, entre ellos la estación espacial. aDex descarga sus órbitas de celestrak.org cada pocas horas, y ese sitio ve tu dirección IP. Si no está disponible, se muestran satélites decorativos."
     },
     "keyboard": {
       "title": "TECLADO",

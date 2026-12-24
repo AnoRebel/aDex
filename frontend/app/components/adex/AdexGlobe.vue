@@ -4,6 +4,7 @@
     <div class="section-title">
       <span class="title-left">{{ t('panels.globe.title') }}</span>
       <span class="title-right">{{ t('panels.globe.projection') }}</span>
+      <PanelEnlarge @change="onEnlarge" />
     </div>
 
     <!-- Globe canvas container -->
@@ -11,8 +12,8 @@
       <canvas
         ref="canvasRef"
         class="globe-canvas"
-        @mousemove="onMouseMove"
-        @mouseleave="onMouseLeave"
+        :tabindex="enlarged ? 0 : undefined"
+        :aria-label="t('panels.globe.explore.hint')"
       />
 
       <!-- Endpoint marker overlay -->
@@ -29,7 +30,13 @@
     <!-- Endpoint info — consolidated geo block. ISP and location now
          live with the world view rather than as a separate
          "GLOBAL NETWORK MAP" block in the netstat panel above. -->
-    <div class="globe-info">
+    <GlobeExplorer
+      v-if="enlarged"
+      v-bind="explorer"
+      :home="{ known: endpointLat !== null && endpointLon !== null, coords: endpointCoords, place: locationName, isp: ispName }"
+      @choose="choose"
+    />
+    <div v-else class="globe-info">
       <div class="globe-info-row">
         <span class="globe-info-label">{{ t('panels.globe.endpoint') }}</span>
         <span class="globe-info-value" :title="endpointCoords">{{ endpointCoords }}</span>
@@ -57,7 +64,10 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useStorage, useDocumentVisibility } from '@vueuse/core'
 import { useGlobeOverlay } from '~/composables/useGlobeOverlay'
-import { drawOverlay, toVec, type Vec } from '~/utils/globeOverlay'
+import { useGlobePointer } from '~/composables/useGlobePointer'
+import GlobeExplorer from '~/components/adex/GlobeExplorer.vue'
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
+import { drawOverlay, GlobeCamera, pickItem, toVec } from '~/utils/globeOverlay'
 import { useNetworkStore } from '~/stores/network'
 import { useI18n } from '~/composables/useI18n'
 import { GetSelfGeoIP } from '~/lib/wailsjs/coordinator'
@@ -68,7 +78,6 @@ const networkStore = useNetworkStore()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const globeContainerRef = ref<HTMLElement | null>(null)
-const mousePos = ref<{ x: number; y: number } | null>(null)
 
 // Self-geo state (no longer relying on parent props that nobody passes
 // — parent never wired latitude/longitude/city/country, so they were
@@ -98,16 +107,39 @@ const props = defineProps<{
 
 // Globe rendering state
 let animationFrame: number | null = null
-let rotationAngle = 0
 let lastFrameAt = 0
-/** Radians per second, and how often to redraw. */
-const ROTATION_SPEED = 0.12
+/** Turns westwards, in radians per second. */
+const camera = new GlobeCamera(0, -0.12)
+let radius = 1
+/** How often to redraw. */
 const FRAME_MS = 1000 / 24
-const { traces, satellites, colours } = useGlobeOverlay()
 
 // Computed — prefer explicit props, fall back to self-geo lookup.
 const endpointLat = computed(() => props.latitude ?? selfGeo.value.lat)
 const endpointLon = computed(() => props.longitude ?? selfGeo.value.lon)
+
+const { overlay, selected, whereIs, explorer } = useGlobeOverlay(() =>
+  endpointLat.value === null || endpointLon.value === null ? null : toVec(endpointLat.value, endpointLon.value))
+
+const enlarged = ref(false)
+function onEnlarge(open: boolean) {
+  enlarged.value = open
+  if (!open) { selected.value = null; camera.release() }
+}
+function choose(key: string) {
+  selected.value = key
+  const at = whereIs(key)
+  if (at) camera.face(at)
+}
+useGlobePointer(canvasRef, enlarged, {
+  drag: (dx, dy) => camera.drag(dx, dy, radius),
+  zoom: factor => camera.zoom(factor),
+  pick: (x, y) => {
+    const box = globeContainerRef.value!.getBoundingClientRect()
+    selected.value = pickItem(overlay.value, camera.view, x - box.width / 2, y - box.height / 2, radius)
+    if (selected.value) camera.hold()
+  },
+})
 
 const endpointCoords = computed(() => {
   const lat = endpointLat.value
@@ -211,16 +243,9 @@ async function refreshSelfGeo() {
   }
 }
 
-/** Turn the globe: +z stays north, and east is to the viewer's right. */
-const view = (v: Vec) => ({
-  right: v.x * Math.sin(rotationAngle) + v.y * Math.cos(rotationAngle),
-  up: v.z,
-  depth: v.x * Math.cos(rotationAngle) - v.y * Math.sin(rotationAngle),
-})
-
 // Project lat/lon to 2D position on the canvas globe
 const projectToCanvas = (lat: number, lon: number, cx: number, cy: number, radius: number) => {
-  const p = view(toVec(lat, lon))
+  const p = camera.view(toVec(lat, lon))
   // Only visible if on the front hemisphere
   if (p.depth < -0.1) return null
   return { x: cx + p.right * radius, y: cy - p.up * radius, z: p.depth }
@@ -268,7 +293,7 @@ const drawGlobe = () => {
   const h = rect.height
   const cx = w / 2
   const cy = h / 2
-  const radius = Math.min(w, h) * 0.4
+  radius = Math.min(w, h) * 0.4 * camera.scale
 
   // Clear
   ctx.clearRect(0, 0, w, h)
@@ -347,12 +372,7 @@ const drawGlobe = () => {
   const lat = endpointLat.value
   const lon = endpointLon.value
   const known = lat !== null && lon !== null
-  drawOverlay(ctx, view, cx, cy, radius, {
-    home: known ? toVec(lat, lon) : null,
-    traces: traces.value,
-    satellites: satellites.value,
-    ...colours.value,
-  }, performance.now() / 1000)
+  drawOverlay(ctx, camera.view, cx, cy, radius, overlay.value, performance.now() / 1000)
 
   const epPos = known ? projectToCanvas(lat, lon, cx, cy, radius) : null
   if (epPos && epPos.z > -0.1) {
@@ -380,8 +400,7 @@ const animate = () => {
   const elapsed = now - lastFrameAt
   if (elapsed >= FRAME_MS) {
     lastFrameAt = now
-    // After a pause, carry on from where the globe stopped.
-    rotationAngle += Math.min(elapsed, 200) / 1000 * ROTATION_SPEED
+    camera.advance(elapsed)
     drawGlobe()
   }
   animationFrame = requestAnimationFrame(animate)
@@ -408,17 +427,6 @@ watch(isVisible, (v) => {
   if (v === 'visible') startAnimation()
   else stopAnimation()
 })
-
-const onMouseMove = (e: MouseEvent) => {
-  const rect = canvasRef.value?.getBoundingClientRect()
-  if (rect) {
-    mousePos.value = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-  }
-}
-
-const onMouseLeave = () => {
-  mousePos.value = null
-}
 
 onMounted(() => {
   nextTick(() => {

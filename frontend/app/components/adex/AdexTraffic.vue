@@ -4,6 +4,7 @@
     <div class="section-title">
       <span class="title-left">{{ t('panels.traffic.title') }}</span>
       <span class="title-right">{{ t('panels.traffic.subtitle') }}</span>
+      <PanelEnlarge />
     </div>
 
     <!-- Total transferred -->
@@ -63,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useStorage, useIntervalFn } from '@vueuse/core'
 import { useNetworkStore } from '~/stores/network'

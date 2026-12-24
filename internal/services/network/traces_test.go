@@ -10,4 +10,7 @@ func TestGroupTraces(t *testing.T) {
 	if len(got) != 2 || got[0].Country != "NL" || got[0].Count != 3 || got[1].Country != "AU" || got[1].Count != 1 {
 		t.Fatalf("groupTraces = %+v", got)
 	}
+	if len(got[0].Addresses) != 2 || got[0].Addresses[0] != "193.0.6.139" {
+		t.Fatalf("addresses = %v", got[0].Addresses)
+	}
 }

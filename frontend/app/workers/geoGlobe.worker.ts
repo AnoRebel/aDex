@@ -11,21 +11,18 @@
  * trade for OffscreenCanvas and the reason `resize` is an explicit message.
  */
 
-import { drawOverlay, type Overlay } from '../utils/globeOverlay'
+import { drawOverlay, GlobeCamera, pickItem, type Overlay } from '../utils/globeOverlay'
 
-/** Tilt of the globe's axis towards the viewer, in radians. */
-const TILT = -15 * Math.PI / 180
-
-/** Degrees of longitude per second. */
-const DEGREES_PER_SECOND = 6
+/** Tilted 15° so the south shows, turning 6° a second. */
+const camera = new GlobeCamera(-15 * Math.PI / 180, 6 * Math.PI / 180)
+let radius = 1
 
 /**
  * Redraw cadence.
  *
  * A globe turning 6°/second does not need 60 updates per second to look
  * smooth — at 20fps each frame advances it 0.3°, which reads as continuous.
- * The angle is derived from the clock, so a dropped frame skips ahead rather
- * than slowing the rotation down.
+ * It turns by the time passed, so a dropped frame does not slow it down.
  */
 const TARGET_FPS = 20
 const MIN_FRAME_INTERVAL_MS = 1000 / TARGET_FPS
@@ -49,13 +46,8 @@ let cssWidth = 0
 let cssHeight = 0
 let colour = 'rgb(170, 207, 209)'
 
-// Endpoint marker, in radians, or null while the lookup is pending.
-let endpoint: { x: number; y: number; z: number } | null = null
-
 let overlay: Overlay | null = null
 
-let rotation = 0
-let startedAt: number | null = null
 let lastDrawAt = 0
 let running = false
 let rafId: number | null = null
@@ -106,18 +98,17 @@ function draw() {
   const cx = cssWidth / 2
   const cy = cssHeight / 2
   // Leaves room for the satellites, which pass outside the disc.
-  const radius = Math.min(cssWidth, cssHeight) / 2 / (overlay?.satellites ? 1.22 : 1.02) - 3
+  radius = (Math.min(cssWidth, cssHeight) / 2 / (overlay?.satellites ? 1.22 : 1.02) - 3) * camera.scale
   if (radius <= 0) return
 
   // Each point is a unit vector [cosφcosλ, cosφsinλ, sinφ] with +z at the
-  // north pole. A frame spins about z by `lambda`, tilts about y by TILT,
+  // north pole. A frame spins about z by the camera's longitude, tilts about y by its latitude,
   // drops the far hemisphere, and scales to pixels. The viewer looks down
   // +x, so screen right is y and screen up is z.
-  const lambda = rotation * (Math.PI / 180)
-  const sinL = Math.sin(lambda)
-  const cosL = Math.cos(lambda)
-  const sinT = Math.sin(TILT)
-  const cosT = Math.cos(TILT)
+  const sinL = Math.sin(camera.lon)
+  const cosL = Math.cos(camera.lon)
+  const sinT = Math.sin(camera.lat)
+  const cosT = Math.cos(camera.lat)
 
   // Ocean disc.
   ctx.beginPath()
@@ -161,15 +152,11 @@ function draw() {
   ctx.strokeStyle = colour
   ctx.stroke()
 
-  if (overlay) {
-    drawOverlay(ctx, (v) => {
-      const x1 = v.x * cosL + v.y * sinL
-      return { right: v.y * cosL - v.x * sinL, up: v.z * cosT - x1 * sinT, depth: x1 * cosT + v.z * sinT }
-    }, cx, cy, radius, { ...overlay, home: endpoint }, performance.now() / 1000)
-  }
+  if (overlay) drawOverlay(ctx, camera.view, cx, cy, radius, overlay, performance.now() / 1000)
 
   // Endpoint marker, only when it is on the visible hemisphere — an
   // orthographic projection maps both hemispheres onto the same disc.
+  const endpoint = overlay?.home
   if (endpoint) {
     const x1 = endpoint.x * cosL + endpoint.y * sinL
     const y1 = endpoint.y * cosL - endpoint.x * sinL
@@ -236,11 +223,10 @@ function drawGraticule(
 function tick() {
   if (!running) return
   const t = performance.now()
-  if (startedAt === null) startedAt = t
 
   if (t - lastDrawAt >= MIN_FRAME_INTERVAL_MS) {
+    camera.advance(t - lastDrawAt)
     lastDrawAt = t
-    rotation = ((t - startedAt) / 1000 * DEGREES_PER_SECOND) % 360
     draw()
   }
   rafId = requestAnimationFrame(tick)
@@ -249,9 +235,6 @@ function tick() {
 function start() {
   if (running) return
   running = true
-  // Rebase so the globe resumes where it stopped rather than jumping forward
-  // by however long it was suspended.
-  startedAt = performance.now() - (rotation / DEGREES_PER_SECOND) * 1000
   rafId = requestAnimationFrame(tick)
 }
 
@@ -278,14 +261,28 @@ self.onmessage = (e: MessageEvent) => {
       draw()
       break
     case 'overlay':
-      overlay = { home: null, traces: msg.traces, satellites: msg.satellites, accent: msg.accent, satelliteColour: msg.satelliteColour }
-      colour = msg.accent
+      overlay = msg.overlay as Overlay
+      colour = overlay.accent
       draw()
       break
-    case 'endpoint':
-      endpoint = msg.endpoint
-      draw()
+    case 'drag':
+      camera.drag(msg.dx, msg.dy, radius)
       break
+    case 'zoom':
+      camera.zoom(msg.factor)
+      break
+    case 'face':
+      camera.face(msg.at)
+      break
+    case 'release':
+      camera.release()
+      break
+    case 'pick': {
+      const picked = overlay && pickItem(overlay, camera.view, msg.x - cssWidth / 2, msg.y - cssHeight / 2, radius)
+      if (picked) camera.hold()
+      self.postMessage({ picked })
+      break
+    }
     case 'visibility':
       if (msg.visible) start(); else stop()
       break

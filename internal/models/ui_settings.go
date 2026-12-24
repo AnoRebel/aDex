@@ -65,8 +65,10 @@ type UIDisplaySettings struct {
 	GlobeStyle string `json:"globeStyle"`
 	// GlobeConnections draws a line to the country of each open connection.
 	GlobeConnections bool `json:"globeConnections"`
-	// GlobeSatellites draws decorative satellites.
+	// GlobeSatellites draws satellites.
 	GlobeSatellites bool `json:"globeSatellites"`
+	// GlobeRealSatellites places them by real orbits, downloaded from CelesTrak.
+	GlobeRealSatellites bool `json:"globeRealSatellites"`
 	// Interface language code ("en", "es", ...). Empty = follow the system.
 	Language string `json:"language"`
 }

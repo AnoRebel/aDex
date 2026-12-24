@@ -188,16 +188,38 @@ shell they started with.
 
 ---
 
+### Enlarging a panel
+
+The ⤢ button in a panel's title opens that panel large. Esc, the × button or a
+click outside puts it back. For Processes, it opens the process manager.
+
+The enlarged globe is interactive. Drag it or use the arrow keys to turn it, and
+scroll or press `+` and `-` to zoom. Click a satellite, a connection or your own
+location to see its details:
+
+- **Satellites** — name, altitude, speed, position and orbit. Needs **Real
+  Satellite Positions**, described below.
+- **Connections** — the country, how many are open, and the remote addresses.
+- **Your location** — coordinates, city and internet provider.
+
+The list beside the globe holds the same items and can be searched. Choosing one
+turns the globe to it; try `ISS` for the space station.
+
 ### Connections and satellites on the globe
 
-Both globe styles can show two extras, on by default, in Settings → Theme:
+Both globe styles can show two extras, both on by default, in Settings → Theme:
 
 - **Connection traces** — a line from you to the country of each open connection.
   aDex looks the country up in a table it carries with it, so no address leaves
   your computer. The table names the country a range is registered in, which is
   not always where the server stands. If **GeoIP** is off in Settings → Network,
   aDex does not know where you are, so it marks the countries without lines.
-- **Satellites** — decorative; they do not follow real orbits.
+- **Satellites** — decorative, unless you also turn on **Real Satellite
+  Positions**. That shows where the 150 or so brightest satellites are now, the
+  space station among them. It is off by default because aDex then downloads
+  their orbits (about 12 KB) from [CelesTrak](https://celestrak.org) every six
+  hours, which shows that site your IP address. When CelesTrak cannot be
+  reached, aDex uses its last copy for up to two weeks, then the decorative ones.
 
 ### Debug mode
 

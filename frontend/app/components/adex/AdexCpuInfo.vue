@@ -2,6 +2,7 @@
   <div class="mod-panel mod-cpu">
     <div class="section-title">
       <span class="title-left">{{ cpuModelName }}</span>
+      <PanelEnlarge />
     </div>
 
     <!-- Chart group 1: cores 1 .. N/2 -->
@@ -43,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
 import { useSystemStore } from '~/stores/system'

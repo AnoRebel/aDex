@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import AdexGlobe from '~/components/adex/AdexGlobe.vue'
 
 vi.mock('~/lib/wailsjs/coordinator', () => ({
   GetSelfGeoIP: () => Promise.resolve({ latitude: -6.8, longitude: 39.3, city: 'Dar es Salaam', country: 'TZ' }),
@@ -28,7 +29,6 @@ describe('classic globe', () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
   it('sizes itself, draws, and keeps going', async () => {
-    const { default: AdexGlobe } = await import('~/components/adex/AdexGlobe.vue')
     const wrapper = mount(AdexGlobe)
     await flushPromises()
     expect((wrapper.find('canvas').element as HTMLCanvasElement).width).toBe(300)

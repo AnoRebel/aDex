@@ -116,3 +116,72 @@
   font-size: var(--t-xs);
   opacity: max(0.7, var(--faint-floor, 0));
 }
+
+/* ── Enlarged panels (PanelEnlarge.vue) ─────────────────────────────── */
+.panel-enlarge {
+  flex: none;
+  margin-left: 0.2em;
+  min-width: 1.4em;
+  letter-spacing: 0;
+  color: var(--accent);
+  font-size: 1.3em;
+  line-height: 1;
+  cursor: pointer;
+  opacity: max(0.6, var(--faint-floor, 0));
+}
+.panel-enlarge:hover,
+.panel-enlarge:focus-visible { opacity: 1; outline: 1px solid var(--rule); }
+
+/* Panels size their text to a narrow column, so scale the whole panel up and
+   take the same factor back out of its box. The columns also set a width,
+   hence !important. */
+.mod-panel:popover-open,
+.adex-filesystem:popover-open {
+  --enlarge: 2;
+  zoom: var(--enlarge);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  --enlarged-width: min(80vw, 1500px);
+  width: calc(var(--enlarged-width) / var(--enlarge)) !important;
+  height: calc(82vh / var(--enlarge));
+  max-width: none;
+  max-height: none;
+  padding: 1vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--bg-deep);
+}
+.mod-panel:popover-open::backdrop,
+.adex-filesystem:popover-open::backdrop { background: rgba(0, 0, 0, 0.65); }
+
+/* A list of facts needs no more height than it has rows. */
+.mod-sysinfo:popover-open,
+.mod-hardware:popover-open,
+.mod-netstat:popover-open { height: fit-content; --enlarged-width: min(60vw, 900px); }
+
+.mod-cpu:popover-open .cpu-chart-container { flex: 1 1 0; height: auto; }
+.mod-ram:popover-open .ram-grid { flex: 1 1 0; height: auto; }
+.adex-filesystem:popover-open { --enlarge: 1.4; }
+.adex-filesystem:popover-open .fs-grid { grid-template-columns: repeat(auto-fill, minmax(12vh, 1fr)); }
+:popover-open .section-title .title-right { margin-left: auto; }
+
+/* The globe measures its own box and draws to it, so it is not scaled. */
+.mod-globe:popover-open,
+.mod-geo-globe:popover-open {
+  --enlarge: 1;
+  --enlarged-width: 90vw;
+  height: 88vh;
+  display: grid !important; /* the columns lay their panels out as flex */
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(240px, 24vw, 420px);
+  gap: 1vh 1vw;
+  font-size: 1.5vh;
+}
+.mod-globe:popover-open .section-title,
+.mod-geo-globe:popover-open .section-title { grid-column: 1 / -1; }
+:popover-open .globe-container { height: 100%; }
+:popover-open .globe-container canvas { cursor: grab; touch-action: none; }
+:popover-open .globe-container canvas:active { cursor: grabbing; }
+:popover-open .globe-container canvas:focus-visible { outline: 1px solid var(--rule); outline-offset: -2px; }

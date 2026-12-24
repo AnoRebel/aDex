@@ -12,6 +12,7 @@
         </button>
       </div>
       <span class="fs-header-path">{{ currentPath }}</span>
+      <PanelEnlarge />
     </div>
 
     <!-- File display -->
@@ -249,6 +250,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { ref, computed, onMounted, onUnmounted, watch, reactive } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { format as formatDateFn, isValid as isValidDate } from 'date-fns'

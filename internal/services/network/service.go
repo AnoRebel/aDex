@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -637,7 +638,11 @@ type ConnectionTrace struct {
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`
 	Count     int     `json:"count"`
+	// Addresses are the different remote addresses, in order, at most maxTraceAddresses.
+	Addresses []string `json:"addresses"`
 }
+
+const maxTraceAddresses = 20
 
 // GetConnectionTraces groups the open connections by country, busiest first.
 // Countries come from the built-in table; nothing is sent anywhere.
@@ -672,9 +677,13 @@ func groupTraces(remotes []string) []ConnectionTrace {
 			byCountry[place.Code] = t
 		}
 		t.Count++
+		if ip := addr.Addr().Unmap().String(); len(t.Addresses) < maxTraceAddresses && !slices.Contains(t.Addresses, ip) {
+			t.Addresses = append(t.Addresses, ip)
+		}
 	}
 	out := make([]ConnectionTrace, 0, len(byCountry))
 	for _, t := range byCountry {
+		slices.Sort(t.Addresses)
 		out = append(out, *t)
 	}
 	sort.Slice(out, func(i, j int) bool {

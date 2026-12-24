@@ -4,6 +4,7 @@
     <div class="section-title">
       <span class="title-left">{{ t('panels.ram.title') }}</span>
       <span class="title-right">{{ t('panels.ram.usage', { used: usedGiB, total: totalGiB }) }}</span>
+      <PanelEnlarge />
     </div>
 
     <!-- 440-cell grid (40 columns x 11 rows) -->
@@ -28,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
 import { useSystemStore } from '~/stores/system'

@@ -212,6 +212,20 @@
                 {{ t('settings.theme.globeSatellitesHint') }}
               </p>
 
+              <div class="settings-field settings-field-toggle">
+                <label class="settings-label">{{ t('settings.theme.globeRealSatellites') }}</label>
+                <USwitch
+                  v-model="localSettings.display.globeRealSatellites"
+                  size="md"
+                  color="primary"
+                  :disabled="!localSettings.display.globeSatellites"
+                  :aria-label="t('settings.theme.globeRealSatellites')"
+                />
+              </div>
+              <p class="settings-hint">
+                {{ t('settings.theme.globeRealSatellitesHint') }}
+              </p>
+
               <!-- Terminal palette. Merged in from what used to be its own
                    COLOR SCHEME panel: two controls did not justify a separate
                    section, and the palette is part of theming. -->
@@ -1188,8 +1202,9 @@ interface SettingsData {
     globeStyle: string
     /** Lines to the countries of open connections. */
     globeConnections: boolean
-    /** Decorative satellites. */
     globeSatellites: boolean
+    /** Place them by real orbits, downloaded from CelesTrak. */
+    globeRealSatellites: boolean
     /** Interface language code; '' follows the system. */
     language: string
   }
@@ -2003,6 +2018,7 @@ function getDefaultSettings(): SettingsData {
       globeStyle: 'classic',
       globeConnections: true,
       globeSatellites: true,
+      globeRealSatellites: false,
       language: '',
     },
     audio: {

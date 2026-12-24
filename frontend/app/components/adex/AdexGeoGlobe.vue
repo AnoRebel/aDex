@@ -1,18 +1,30 @@
 <template>
   <div class="mod-panel mod-geo-globe">
     <div class="section-title">
-      <span>{{ t('panels.globe.title') }}</span>
-      <span class="section-title-right">{{ t('panels.globe.countries') }}</span>
+      <span class="title-left">{{ t('panels.globe.title') }}</span>
+      <span class="title-right">{{ t('panels.globe.countries') }}</span>
+      <PanelEnlarge @change="onEnlarge" />
     </div>
 
     <div ref="containerRef" class="globe-container">
-      <canvas ref="canvasRef" class="geo-globe-canvas" />
+      <canvas
+        ref="canvasRef"
+        class="geo-globe-canvas"
+        :tabindex="enlarged ? 0 : undefined"
+        :aria-label="t('panels.globe.explore.hint')"
+      />
     </div>
 
     <!-- Same readouts as the classic globe: swapping the projection should
          not cost the user the ISP and connection count. `title` exposes the
          full value when CSS ellipsis-truncates the row. -->
-    <div class="geo-globe-meta">
+    <GlobeExplorer
+      v-if="enlarged"
+      v-bind="explorer"
+      :home="{ known: geo.lat !== null && geo.lon !== null, coords: endpointLabel, place: locationLabel, isp: ispName }"
+      @choose="choose"
+    />
+    <div v-else class="geo-globe-meta">
       <div class="geo-row">
         <span>{{ t('panels.globe.endpoint') }}</span>
         <span :title="endpointLabel">{{ endpointLabel }}</span>
@@ -54,10 +66,14 @@
  * Geometry is the 110m world atlas (~105 KB), loaded lazily so a user on the
  * classic globe never downloads it.
  */
-import { ref, computed, onMounted, onUnmounted, watch, nextTick, toRaw } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useDocumentVisibility, useResizeObserver, useDevicePixelRatio, useStorage } from '@vueuse/core'
 import { feature } from 'topojson-client'
 import { useGlobeOverlay } from '~/composables/useGlobeOverlay'
+import { useGlobePointer } from '~/composables/useGlobePointer'
+import GlobeExplorer from '~/components/adex/GlobeExplorer.vue'
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
+import { toVec } from '~/utils/globeOverlay'
 import { useNetworkStore } from '~/stores/network'
 import { useI18n } from '~/composables/useI18n'
 import { GetSelfGeoIP } from '~/lib/wailsjs/coordinator'
@@ -101,13 +117,32 @@ const locationLabel = computed(() => {
 
 let worker: Worker | null = null
 
-const { traces, satellites, colours } = useGlobeOverlay()
+const { overlay, selected, whereIs, explorer, colours } = useGlobeOverlay(() =>
+  geo.value.lat === null || geo.value.lon === null ? null : toVec(geo.value.lat, geo.value.lon))
 
-/** The worker cannot see CSS variables or settings, so it is sent both. */
+/** The worker cannot see CSS variables or settings, so it is sent both. Copied
+ *  as JSON because reactive objects cannot cross to a worker. */
 function pushOverlay() {
-  post({ type: 'overlay', traces: toRaw(traces.value).map(t => ({ ...t })), satellites: satellites.value, ...colours.value })
+  post({ type: 'overlay', overlay: JSON.parse(JSON.stringify(overlay.value)) })
 }
-watch([traces, satellites, colours], pushOverlay)
+watch(overlay, pushOverlay)
+
+const enlarged = ref(false)
+function onEnlarge(open: boolean) {
+  enlarged.value = open
+  if (!open) { selected.value = null; post({ type: 'release' }) }
+}
+function choose(key: string) {
+  selected.value = key
+  const at = whereIs(key)
+  if (at) post({ type: 'face', at: { x: at.x, y: at.y, z: at.z } })
+}
+// The worker knows where things are on screen, so it does the picking.
+useGlobePointer(canvasRef, enlarged, {
+  drag: (dx, dy) => post({ type: 'drag', dx, dy }),
+  zoom: factor => post({ type: 'zoom', factor }),
+  pick: (x, y) => post({ type: 'pick', x, y }),
+})
 
 /** The location lookup asks an outside service; Settings → Network can stop it. */
 const networkSettings = useStorage<{ network?: { geoipEnabled?: boolean } }>('adex-settings', {})
@@ -143,20 +178,6 @@ async function refreshGeo() {
   }
 }
 
-// Hand the endpoint to the worker as a unit vector so it needs no trig setup.
-watch(() => [geo.value.lat, geo.value.lon] as const, ([lat, lon]) => {
-  if (lat === null || lon === null) {
-    post({ type: 'endpoint', endpoint: null })
-    return
-  }
-  const DEG = Math.PI / 180
-  const cl = Math.cos(lat * DEG)
-  post({
-    type: 'endpoint',
-    endpoint: { x: cl * Math.cos(lon * DEG), y: cl * Math.sin(lon * DEG), z: Math.sin(lat * DEG) },
-  })
-})
-
 // Suspend while hidden — a render loop nobody can see is wasted work, and
 // the worker cannot observe document visibility itself.
 const visibility = useDocumentVisibility()
@@ -175,6 +196,7 @@ onMounted(async () => {
   const land = feature(topo, topo.objects.countries) as any
 
   worker = new Worker(new URL('~/workers/geoGlobe.worker.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = (event: MessageEvent<{ picked: string | null }>) => { selected.value = event.data.picked }
 
   const rect = container.getBoundingClientRect()
   const offscreen = canvas.transferControlToOffscreen()

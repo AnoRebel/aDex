@@ -215,6 +215,8 @@
     }
   },
   "panels": {
+    "enlarge": "放大",
+    "shrink": "关闭放大视图",
     "unknown": "未知",
     "na": "不适用",
     "hardware": {
@@ -282,7 +284,21 @@
       "endpoint": "端点",
       "location": "位置",
       "connections": "连接数",
-      "resolving": "解析中..."
+      "resolving": "解析中...",
+      "explore": {
+        "hint": "拖动可旋转地球，滚动可缩放，点击卫星、连接或您的位置可查看详情。",
+        "search": "搜索地球",
+        "you": "您的位置",
+        "satellites": "卫星",
+        "decorative": "移动的卫星仅为装饰。在“设置 → 主题”中开启“卫星真实位置”即可跟踪真实卫星。",
+        "addresses": "地址",
+        "catalogue": "目录编号",
+        "altitude": "高度",
+        "speed": "速度",
+        "position": "位置",
+        "period": "轨道周期",
+        "inclination": "轨道倾角"
+      }
     },
     "sparkline": {
       "ariaLabel": "随时间变化的活动",
@@ -476,7 +492,9 @@
       "globeConnections": "连接轨迹",
       "globeConnectionsHint": "为每个打开的连接画一条通往所在国家的线。国家信息来自 aDex 内置的表，任何地址都不会离开这台电脑。",
       "globeSatellites": "卫星",
-      "globeSatellitesHint": "环绕地球的装饰性卫星。"
+      "globeSatellitesHint": "环绕地球的卫星。",
+      "globeRealSatellites": "卫星真实位置",
+      "globeRealSatellitesHint": "显示最亮的卫星（包括空间站）当前所在的位置。aDex 每隔几小时从 celestrak.org 下载轨道数据，该网站会看到您的 IP 地址。无法连接时显示装饰性卫星。"
     },
     "keyboard": {
       "title": "键盘",

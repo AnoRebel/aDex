@@ -8,13 +8,18 @@ export interface Vec { x: number; y: number; z: number }
 /** Position as seen by the viewer, in globe radii: right, up, and towards them. */
 export interface ViewPoint { right: number; up: number; depth: number }
 
-export interface Trace { latitude: number; longitude: number; count: number }
+export interface Trace { country: string; latitude: number; longitude: number; count: number; addresses: string[] }
+
+export interface PlacedSatellite extends Vec { id: number }
 
 export interface Overlay {
   /** The user's own position, or null while it is unknown. */
   home: Vec | null
   traces: Trace[]
-  satellites: boolean
+  /** Positions of real satellites, or whether to draw the decorative ones. */
+  satellites: boolean | PlacedSatellite[]
+  /** What is ringed: 'home', 'country:<code>' or 'satellite:<number>'. */
+  selected?: string | null
   accent: string
   satelliteColour: string
 }
@@ -24,6 +29,80 @@ const DEG = Math.PI / 180
 export function toVec(lat: number, lon: number): Vec {
   const c = Math.cos(lat * DEG)
   return { x: c * Math.cos(lon * DEG), y: c * Math.sin(lon * DEG), z: Math.sin(lat * DEG) }
+}
+
+/** Which way a globe faces: it spins by itself until someone takes hold of it. */
+export class GlobeCamera {
+  /** Longitude and latitude at the centre, in radians. */
+  lon = 0
+  lat: number
+  scale = 1
+  private held = false
+
+  constructor(private readonly restLat: number, private readonly radiansPerSecond: number) {
+    this.lat = restLat
+  }
+
+  /** Long gaps, such as a hidden window, count as a short one. */
+  advance(ms: number) {
+    if (!this.held) this.lon += this.radiansPerSecond * Math.min(ms, 200) / 1000
+  }
+
+  drag(dx: number, dy: number, radius: number) {
+    this.held = true
+    this.lon -= dx / radius
+    this.lat = Math.max(-1.4, Math.min(1.4, this.lat + dy / radius))
+  }
+
+  zoom(factor: number) {
+    this.scale = Math.max(1, Math.min(5, this.scale * factor))
+  }
+
+  /** Stop, so that what was picked stays put. */
+  hold() { this.held = true }
+
+  face(v: Vec) {
+    this.held = true
+    this.lon = Math.atan2(v.y, v.x)
+    this.lat = Math.max(-1.4, Math.min(1.4, Math.atan2(v.z, Math.hypot(v.x, v.y))))
+  }
+
+  release() {
+    this.held = false
+    this.scale = 1
+    this.lat = this.restLat
+  }
+
+  view = (v: Vec): ViewPoint => {
+    const towards = v.x * Math.cos(this.lon) + v.y * Math.sin(this.lon)
+    return {
+      right: v.y * Math.cos(this.lon) - v.x * Math.sin(this.lon),
+      up: v.z * Math.cos(this.lat) - towards * Math.sin(this.lat),
+      depth: towards * Math.cos(this.lat) + v.z * Math.sin(this.lat),
+    }
+  }
+}
+
+/** Everything on the globe that can be selected. */
+export function overlayItems(overlay: Overlay): { key: string; at: Vec }[] {
+  return [
+    ...(overlay.home ? [{ key: 'home', at: overlay.home }] : []),
+    ...overlay.traces.map(c => ({ key: `country:${c.country}`, at: toVec(c.latitude, c.longitude) })),
+    ...(Array.isArray(overlay.satellites) ? overlay.satellites.map(s => ({ key: `satellite:${s.id}`, at: s })) : []),
+  ]
+}
+
+/** The nearest visible item within reach of a point given in pixels from the centre. */
+export function pickItem(overlay: Overlay, view: (v: Vec) => ViewPoint, x: number, y: number, radius: number, reach = 14): string | null {
+  let best: string | null = null
+  let nearest = reach
+  for (const { key, at } of overlayItems(overlay)) {
+    const p = view(at)
+    if (isHidden(p)) continue
+    const distance = Math.hypot(p.right * radius - x, -p.up * radius - y)
+    if (distance < nearest) { nearest = distance; best = key }
+  }
+  return best
 }
 
 /** Points along the great circle from a to b, raised in the middle. Empty when
@@ -99,12 +178,15 @@ export function drawOverlay(
     ctx.fill()
   }
 
+  // Dots and lines grow a little with the globe.
+  const grow = Math.min(2.2, Math.max(1, radius / 130))
+
   ctx.save()
   ctx.strokeStyle = ctx.fillStyle = overlay.accent
   for (const trace of overlay.traces) {
     const there = toVec(trace.latitude, trace.longitude)
     ctx.globalAlpha = 0.95
-    dot(there, 1.6)
+    dot(there, 1.6 * grow)
     const arc = overlay.home ? arcPoints(overlay.home, there) : []
     if (!arc.length) continue
     ctx.globalAlpha = 0.55
@@ -112,18 +194,33 @@ export function drawOverlay(
     line(arc)
     // A pulse travelling outwards shows which end is which.
     ctx.globalAlpha = 1
-    dot(arc[Math.floor((seconds / 2.5 % 1) * arc.length)]!, 1.4)
+    dot(arc[Math.floor((seconds / 2.5 % 1) * arc.length)]!, 1.4 * grow)
   }
 
-  if (overlay.satellites) {
+  if (Array.isArray(overlay.satellites)) {
+    ctx.fillStyle = overlay.satelliteColour
+    ctx.globalAlpha = 0.9
+    for (const satellite of overlay.satellites) dot(satellite, grow)
+  } else if (overlay.satellites) {
     ctx.strokeStyle = ctx.fillStyle = overlay.satelliteColour
     ctx.lineWidth = 0.8
     ORBITS.forEach((orbit, i) => {
       ctx.globalAlpha = 0.35
       line(Array.from({ length: 9 }, (_, k) => satellitePosition(i, seconds - (k / 8) * orbit.period * 0.09)))
       ctx.globalAlpha = 1
-      dot(satellitePosition(i, seconds), 1.8)
+      dot(satellitePosition(i, seconds), 1.8 * grow)
     })
+  }
+
+  const chosen = overlay.selected ? overlayItems(overlay).find(item => item.key === overlay.selected) : undefined
+  const p = chosen && view(chosen.at)
+  if (p && !isHidden(p)) {
+    ctx.globalAlpha = 1
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = overlay.accent
+    ctx.beginPath()
+    ctx.arc(cx + p.right * radius, cy - p.up * radius, 9 + Math.sin(seconds * 4), 0, Math.PI * 2)
+    ctx.stroke()
   }
   ctx.restore()
 }

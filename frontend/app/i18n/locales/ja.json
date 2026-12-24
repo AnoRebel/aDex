@@ -215,6 +215,8 @@
     }
   },
   "panels": {
+    "enlarge": "拡大",
+    "shrink": "拡大表示を閉じる",
     "unknown": "不明",
     "na": "N/A",
     "hardware": {
@@ -282,7 +284,21 @@
       "endpoint": "接続点",
       "location": "位置",
       "connections": "接続数",
-      "resolving": "解決中..."
+      "resolving": "解決中...",
+      "explore": {
+        "hint": "ドラッグで回転、スクロールで拡大。衛星、接続先、現在地をクリックすると詳細が表示されます。",
+        "search": "地球儀を検索",
+        "you": "現在地",
+        "satellites": "人工衛星",
+        "decorative": "動いている衛星は装飾用です。実際の衛星を追うには、設定 → テーマで「衛星の実際の位置」をオンにしてください。",
+        "addresses": "アドレス",
+        "catalogue": "カタログ番号",
+        "altitude": "高度",
+        "speed": "速度",
+        "position": "位置",
+        "period": "周回時間",
+        "inclination": "軌道傾斜角"
+      }
     },
     "sparkline": {
       "ariaLabel": "時間経過によるアクティビティ",
@@ -476,7 +492,9 @@
       "globeConnections": "接続の軌跡",
       "globeConnectionsHint": "開いている接続ごとに、相手の国まで線を描きます。国は aDex に内蔵された表で調べるため、アドレスがこのコンピューターの外に送られることはありません。",
       "globeSatellites": "人工衛星",
-      "globeSatellitesHint": "地球のまわりを回る装飾用の衛星です。"
+      "globeSatellitesHint": "地球のまわりを回る衛星です。",
+      "globeRealSatellites": "衛星の実際の位置",
+      "globeRealSatellitesHint": "宇宙ステーションを含む、特に明るい衛星の現在位置を表示します。軌道データは数時間ごとに celestrak.org から取得するため、同サイトに IP アドレスが伝わります。接続できないときは装飾用の衛星を表示します。"
     },
     "keyboard": {
       "title": "キーボード",

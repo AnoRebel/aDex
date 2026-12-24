@@ -2,6 +2,7 @@
   <div class="mod-panel mod-hardware">
     <div class="section-title">
       <span class="title-left">{{ t('panels.hardware.title') }}</span>
+      <PanelEnlarge />
     </div>
 
     <div class="hw-row">
@@ -20,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { computed } from 'vue'
 import { useSystemStore } from '~/stores/system'
 import { useI18n } from '~/composables/useI18n'

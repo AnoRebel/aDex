@@ -4,6 +4,7 @@
     <div class="section-title">
       <span class="title-left">{{ t('panels.netstat.title') }}</span>
       <span class="title-right">{{ primaryInterface }}</span>
+      <PanelEnlarge />
     </div>
 
     <!-- Status rows -->
@@ -44,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import PanelEnlarge from '~/components/adex/PanelEnlarge.vue'
 import { ref, computed } from 'vue'
 import { useStorage, useIntervalFn } from '@vueuse/core'
 import { useNetworkStore } from '~/stores/network'

@@ -21,6 +21,7 @@ import (
 	"aDex/internal/services/filesystem"
 	"aDex/internal/services/font"
 	"aDex/internal/services/network"
+	"aDex/internal/services/satellites"
 	"aDex/internal/services/security"
 	"aDex/internal/services/settings"
 	"aDex/internal/services/system"
@@ -68,6 +69,8 @@ type ServiceCoordinator struct {
 	// `adex-settings`. localStorage on the frontend is only a reactive
 	// cache seeded from / flushed to this store.
 	uiSettings *settings.UIStore
+
+	satellites *satellites.Store
 
 	// Session lock. Nil only if construction failed; every accessor guards.
 	lock *security.LockService
@@ -139,6 +142,7 @@ func (sc *ServiceCoordinator) Initialize(ctx context.Context) error {
 	sc.terminal = terminal.NewService()
 	sc.audio = audio.NewService()
 	sc.network = network.NewNetworkService()
+	sc.satellites = satellites.NewStore(filepath.Join(appdir.Config(), "satellites.json"))
 	sc.config = config.NewService()
 	sc.theme = theme.NewService()
 	sc.colorScheme = colorscheme.NewService(configPath, schemesDir)
@@ -1315,6 +1319,22 @@ func (sc *ServiceCoordinator) GetConnectionTraces() ([]network.ConnectionTrace, 
 		return nil, fmt.Errorf("network service not available")
 	}
 	return svc.GetConnectionTraces(ctx)
+}
+
+// GetSatelliteOrbits returns the orbits of the brightest satellites as JSON. It
+// downloads nothing unless the user turned real satellites on.
+func (sc *ServiceCoordinator) GetSatelliteOrbits() (string, error) {
+	sc.mu.RLock()
+	ctx, store, started := sc.ctx, sc.uiSettings, sc.isStarted
+	sc.mu.RUnlock()
+
+	if !started || store == nil {
+		return "", fmt.Errorf("services not available")
+	}
+	if display := store.Get().Display; !display.GlobeSatellites || !display.GlobeRealSatellites {
+		return "", fmt.Errorf("real satellites are turned off")
+	}
+	return sc.satellites.Elements(ctx)
 }
 
 // GetBandwidthData returns bandwidth data for a specific interface
